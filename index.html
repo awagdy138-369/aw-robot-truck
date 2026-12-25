@@ -106,6 +106,8 @@
     #stepName{font-size:18px} #hint{font-size:13px;min-height:2.2em}
     .overlay h1{font-size:22px} .big{padding:12px 26px;font-size:17px}
   }
+  html[dir="ltr"] .card{text-align:left;}
+  html[dir="ltr"] .hsub{max-width:360px;}
 </style>
 </head>
 <body>
@@ -115,7 +117,7 @@
 <div id="top">
   <div id="toprow">
     <div id="stepChip">خطوة 1 من 12</div>
-    <div id="brand">حوّل الروبوت 🚛</div>
+    <div id="brand" data-ar="حوّل الروبوت 🚛" data-en="Transform the robot 🚛">حوّل الروبوت 🚛</div>
   </div>
   <div id="bar"></div>
 </div>
@@ -124,27 +126,28 @@
   <path d="M22 78 C 34 40, 58 26, 76 22"/><path d="M54 18 L79 21 L74 45"/></g></svg></div>
 
 <div id="bottom">
-  <div id="stepName">جاهز؟</div>
-  <div id="hint">اسحب كل قطعة في اتجاه السهم.</div>
+  <div id="stepName" data-ar="جاهز؟" data-en="Ready?">جاهز؟</div>
+  <div id="hint" data-ar="اسحب كل قطعة في اتجاه السهم." data-en="Drag each part the way the arrow points.">اسحب كل قطعة في اتجاه السهم.</div>
   <div id="tools">
-    <button class="btn gold" id="btnHint">شوف الحركة 👀</button>
-    <button class="btn small" id="btnReset">من الأول ↺</button>
+    <button class="btn gold" id="btnHint" data-ar="شوف الحركة 👀" data-en="Show me 👀">شوف الحركة 👀</button>
+    <button class="btn small" id="btnReset" data-ar="من الأول ↺" data-en="Start over ↺">من الأول ↺</button>
     <button class="btn gold" id="btnRev" style="display:none">رجّعها روبوت 🤖</button>
     <button class="btn gold" id="btnFwd" style="display:none">حوّلها عربية 🚛</button>
+    <button class="btn small" id="btnLang">EN</button>
     <button class="btn small" id="btnHome">🏠</button>
     <button class="btn small" id="btnSound">🔊</button>
   </div>
 </div>
 
 <div id="home" class="overlay">
-  <h1>اختار <em>الروبوت</em></h1>
-  <div class="hsub">كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم</div>
+  <h1 data-ar="اختار <em>الروبوت</em>" data-en="Pick a <em>robot</em>">اختار <em>الروبوت</em></h1>
+  <div class="hsub" data-ar="كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم" data-en="Each robot becomes its own machine · drag each part the way the arrow points">كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم</div>
   <div id="cards"></div>
-  <div class="hfoot">٥ روبوتات · باللمس</div>
+  <div class="hfoot" data-ar="٥ روبوتات · باللمس" data-en="5 robots · by touch">٥ روبوتات · باللمس</div>
 </div>
 
 <div id="confetti"></div>
-<div id="loading"><div class="spin"></div> بتحميل اللعبة…</div>
+<div id="loading"><div class="spin"></div> <span data-ar="بتحميل اللعبة…" data-en="Loading the game…">بتحميل اللعبة…</span></div>
 <script>
 /* ============================================================
    Robot -> dump truck, 12 steps, touch drag.
@@ -792,6 +795,65 @@ var state = { step:0, t:0, locked:false, done:false, playing:false, dirty:true, 
 var stepFrom = null, activeGroups = [], arrowOn = false;
 var drag = {mode:null, id:null, last:null, dir:{x:1,y:0}, pxFull:240, accum:0, startT:0, axisless:false};
 var cam = {theta:0.62, phi:1.16, r:6.4, rWant:6.4, target:null, tY:1.15, tX:0, tZ:0};
+/* ---------------- language (ar / en) ---------------- */
+var lang = 'ar';
+try { lang = localStorage.getItem('toy_lang') || 'ar'; } catch(e){}
+var TR = {"ألواح الحماية": "Armour plates", "اربط الحفار في الجنب اليمين.": "Lock the excavator onto the right side.", "اربط اللودر في الجنب الشمال.": "Lock the loader onto the left side.", "ارجع الرجلين": "Legs back", "ارفع الجرافة تاني.": "Lift the bucket back up.", "ارفع الجسم": "Lift the body", "ارفع الجسم تاني.": "Lift the body back up.", "ارفع الجسم والبوم تاني.": "Lift the body and the boom again.", "ارفع الجنازير": "Lift the tracks", "ارفع الجنازير لفوق.": "Lift the tracks up.", "ارفع الدراعات": "Arms up", "ارفع الدراعات تاني.": "Raise the arms again.", "ارفع الدراعات لفوق تاني.": "Raise the arms back up.", "ارفع الدراعات من على جنب العربية.": "Lift the arms off the side of the truck.", "ارفع الذراع": "Raise the arm", "ارفع السقف": "Lift the roof", "ارفع السقف والشكمان تاني.": "Lift the roof and the exhaust again.", "ارفع الصندوق": "Lift the bed", "ارفع الكابينة": "Lift the cab", "ارفع الكابينة من على الجسم.": "Lift the cab off the body.", "ارفع الكابينة من على الشاسيه.": "Lift the cab off the chassis.", "ارفع الكتفين والدراعات تاني.": "Lift the shoulders and arms again.", "ارفع عربية النقل لفوق تاني.": "Lift the dump truck back up.", "استقيم البوم والدراع فوق الجسم.": "Straighten the boom and arm above the body.", "اسحب ألواح الحماية لبره من جنب الصندوق.": "Pull the armour plates out from the side of the bed.", "اسحب الحلة لفوق من على الشاسيه.": "Pull the drum up off the chassis.", "اسحب الحلة من على ضهر الروبوت لفوق.": "Pull the drum up off the robot's back.", "اسحب الرجلين لورا من الوسط.": "Drag the legs back from the middle.", "اسحب الكابينة لفوق من على الشاسيه.": "Pull the cab up off the chassis.", "اسحب المدحلة من تحت.": "Pull the roller out from underneath.", "اضغط لحد ما كل حاجة تقفل في مكانها.": "Press until everything locks into place.", "اطبق البوم": "Fold the boom", "اطبق البوم تاني.": "Fold the boom again.", "اطبق الجسم": "Fold the body", "اطبق الجسم العلوي تاني.": "Fold the upper body again.", "اطبق الدراع": "Fold the arm", "اطبق الدراع تاني.": "Fold the arm again.", "اطبق الشاسيه من قدام العربية.": "Fold the chassis in from the front of the truck.", "اطبق الصدر": "Fold the chest", "اطبق الضهر": "Fold the back", "اطبق الضهر تاني.": "Fold the back again.", "اطبق كابينة القيادة على الضهر.": "Fold the driver's cab onto the back.", "اطبق لوح الصدر تاني.": "Fold the chest plate again.", "اطبق مقدمة الكابينة": "Fold the cab front", "اطبق نص الجسم فوق الأسطوانات.": "Fold the middle of the body over the drums.", "اطبق وسط الجسم على الرجلين.": "Fold the middle of the body onto the legs.", "افتح الإطار": "Open the frame", "افتح الإطار تاني.": "Open the frame again.", "افتح الجسم العلوي والدراع.": "Open the upper body and the arm.", "افتح الرجلين": "Open the legs", "افتح الشاسيه": "Open the chassis", "افتح الكابينة": "Open the cab", "افتح الكابينة تاني.": "Open the cab again.", "افتح كابينة القيادة": "Open the driver's cab", "افتح لوح الصدر والضهر": "Open the chest and back plates", "افتح لوح الصدر والكتفين.": "Open the chest plate and the shoulders.", "افتح مقدمة الكابينة الكبيرة لبره.": "Open the big cab front outwards.", "افتح مقدمة الكابينة لبره.": "Open the cab front outwards.", "افرد الجسم": "Unfold the body", "افرد الجسم تاني.": "Unfold the body again.", "افرد الرجلين من تاني.": "Unfold the legs again.", "افرد الساعد لتحت تاني.": "Unfold the forearm back down.", "افرد الساعدين": "Unfold the forearms", "افرد نص الجسم": "Unfold the middle of the body", "اقفل الإطار على الأسطوانات.": "Lock the frame onto the drums.", "الأسطوانات": "The drums", "البوم": "The boom", "البوم والدراع": "Boom and arm", "الجرافة": "The bucket", "الجسم": "The body", "الجسم (١)": "Body (1)", "الجسم (٢)": "Body (2)", "الجنازير": "The tracks", "الحفار": "The excavator", "الحفار جاهز": "Excavator ready", "الحلة": "The drum", "الخمسة اتجمعوا في روبوت واحد! 🤖": "All five are one robot now! 🤖", "الخمسة رجعوا": "The five are back", "الخمسة عربيات لوحدهم تاني!": "Five machines on their own again!", "الدراع": "The arm", "الدراع الشمال": "Left arm", "الدراع اليمين": "Right arm", "الدراعات": "The arms", "الراس": "The head", "الرجلين": "The legs", "الرجلين (١)": "Legs (1)", "الرجلين (٢)": "Legs (2)", "الرجلين والعجل": "Legs and wheels", "الروبوت الكبير": "The big robot", "الروبوت الكبير جاهز": "The big robot is ready", "الروبوت رجع": "The robot is back", "الروبوت واقف تاني! 🤖": "The robot is standing again! 🤖", "الساعدين": "The forearms", "الشاسيه": "The chassis", "الصدر والضهر": "Chest and back", "الصندوق القلاب": "The dump bed", "العجل الأمامي": "Front wheels", "العجل الخلفي": "Rear wheels", "العربية جاهزة": "The truck is ready", "القاعدة": "The base", "القفل": "The lock", "الكابينة": "The cab", "الكابينة على الجسم": "Cab onto the body", "الكتفين والدراعات": "Shoulders and arms", "الكتفين والضهر": "Shoulders and back", "اللودر": "The loader", "اللودر جاهز": "Loader ready", "المدحلة": "The roller", "المدحلة جاهزة": "Roller ready", "بعّد الحفار عن الجنب.": "Move the excavator away from the side.", "بعّد اللودر عن الجنب.": "Move the loader away from the side.", "تثبيت الحلة": "Seat the drum", "تثبيت الذراع": "Seat the arm", "تثبيت العجل": "Seat the wheels", "ثبّت الجنازير… الحفار جاهز! 🚜": "Tracks locked… the excavator is ready! 🚜", "حط المدحلة تحت تبقى الرجلين.": "Put the roller underneath to make the legs.", "خلصت الـ12 خطوة! 🚜": "All 12 steps done! 🚜", "خلصت الـ12 خطوة. مبروك! 🚛": "All 12 steps done. Nice work! 🚛", "خلصت الـ13 خطوة! 🚛": "All 13 steps done! 🚛", "دخّل ألواح الحماية جوه ضهر العربية.": "Push the armour plates into the back of the truck.", "دخّل العجل جوه الرجلين.": "Push the wheels into the legs.", "دراعات الكتف": "Shoulder arms", "ذراع الجرافة": "Bucket arm", "رجّع الأسطوانات": "Put the drums back", "رجّع الأسطوانات جوه الرجلين.": "Put the drums back inside the legs.", "رجّع البوم على الضهر.": "Put the boom back on the back.", "رجّع الجرافة على الذراع.": "Put the bucket back on the arm.", "رجّع الجرافة لفوق الراس.": "Put the bucket back above the head.", "رجّع الحلة": "Put the drum back", "رجّع الخلاطة على جنب تاني.": "Move the mixer back to the side.", "رجّع الدراعات جوه.": "Fold the arms back in.", "رجّع الرجلين تحت الجسم تاني.": "Put the legs back under the body.", "رجّع العجل الأمامي": "Put the front wheels back", "رجّع ضهر العربية في مكانه.": "Put the back of the truck back in place.", "رجّع مقدمة الكابينة جوه تاني.": "Put the cab front back inside.", "رجّع مقدمة الكابينة جوه.": "Put the cab front back inside.", "ريّح البوم والجرافة، ولف الجسم على الشاسيه.": "Rest the boom and bucket, and turn the body onto the chassis.", "زحلق العجل الأمامي ناحية الكابينة.": "Slide the front wheels toward the cab.", "زحلق العجل لبره تاني.": "Slide the wheels back out.", "زحلق اللوحين لبره تاني.": "Slide both plates back out.", "زحلق عربية الخلاطة على النص تبقى جسم الروبوت الكبير.": "Slide the mixer truck to the middle to become the big robot's body.", "زحلق لوح الصدر ولوح الضهر على النص.": "Slide the chest plate and the back plate to the middle.", "سقف الكابينة": "Cab roof", "شيل الراس": "Take the head off", "شيل الرجلين": "Take the legs off", "صدر الروبوت": "The robot's chest", "ضم الجنازير": "Close the tracks", "ضم الجنازير تحت الجسم.": "Close the tracks under the body.", "ضم الرجلين لبعض.": "Bring the legs together.", "ضم الرجلين لبعض، واطبق القدم لتحت.": "Bring the legs together and fold the feet down.", "ضهر العربية": "The back of the truck", "طلّع ألواح الحماية": "Pull the armour plates out", "طلّع البوم خالص وافرد الدراع.": "Raise the boom fully and unfold the arm.", "طلّع البوم من على ضهر الجسم.": "Lift the boom off the back of the body.", "طلّع الجرافة على الذراع.": "Raise the bucket onto the arm.", "طلّع الحلة": "Lift the drum", "طلّع الدراعات": "Lift the arms", "طلّع الرجلين": "Lift the legs", "طلّع الرجلين والعجل تاني.": "Lift the legs and wheels again.", "طلّع العجل": "Pull the wheels out", "طلّع العجل من الرجلين تاني.": "Pull the wheels out of the legs again.", "طلّع الكتفين": "Lift the shoulders", "طلّع كابينة الزجاج من الجسم.": "Lift the glass cab out of the body.", "عجل الرجلين": "Leg wheels", "عجل الضهر": "Back wheels", "عربية الخلاطة": "The mixer truck", "عربية الخلاطة جاهزة": "The mixer truck is ready", "عربية النقل القلاب": "The dump truck", "فرد الرجلين": "Spread the legs", "فرد الرجلين تاني.": "Spread the legs again.", "فرّق الجنازير": "Spread the tracks", "فرّق الجنازير تاني.": "Spread the tracks again.", "فرّق الرجلين": "Spread the legs", "فرّق الرجلين تاني.": "Spread the legs again.", "فرّق الرجلين وفرد القدم.": "Spread the legs and flatten the feet.", "فكّ الجسم": "Detach the body", "فكّ الدراع الشمال": "Detach the left arm", "فكّ الدراع اليمين": "Detach the right arm", "فكّ القفل": "Unlock", "فكّ القفل تاني.": "Unlock again.", "فكّ اللفة": "Unwind", "فكّ لف الجرافة": "Unwind the bucket", "فكّ نص اللفة": "Unwind half a turn", "قفل الإطار": "Lock the frame", "كابينة القيادة": "The driver's cab", "كمّل البوم": "Finish the boom", "كمّل اللفة": "Finish the turn", "كمّل تطبيق الجسم.": "Finish folding the body.", "كمّل تنزيل الدراعات لتحت.": "Keep lowering the arms.", "كمّل تنزيل لحد ما الذراع يستقيم.": "Keep lowering until the arm is straight.", "كمّل فرد البوم لفوق.": "Keep unfolding the boom upwards.", "كمّل لف الحلة لحد ما تقعد على الشاسيه.": "Keep turning the drum until it sits on the chassis.", "كمّل لف الدراعات لحد ما العجل يقعد.": "Keep turning the arms until the wheels sit down.", "كمّل لف الدراعات لفوق، وافتح ألواح الضهر.": "Keep turning the arms up, and open the back plates.", "كمّل لف الرجلين لحد ما يبقوا مسطحين.": "Keep turning the legs until they are flat.", "كمّل لف المقدمة لحد الآخر.": "Keep turning the front all the way.", "لف الأسطوانات على بره وقصّر الرجلين.": "Swing the drums out and shorten the legs.", "لف الجرافة": "Turn the bucket", "لف الجرافة رجوع.": "Turn the bucket back.", "لف الجرافة فوق الراس للناحية التانية.": "Swing the bucket over the head the other way.", "لف الجرافة لفوق فوق الراس.": "Swing the bucket up over the head.", "لف الجسم": "Turn the body", "لف الجسم لقدام فوق الأسطوانات.": "Turn the body forward over the drums.", "لف الجنازير لفوق جنب الجسم.": "Turn the tracks up beside the body.", "لف الحلة لفوق على الضهر تاني.": "Turn the drum back up onto the back.", "لف الدراعات بالعجل لفوق من عند الكتف.": "Turn the arms with the wheels up at the shoulder.", "لف الدراعات لفوق من عند الكتف.": "Turn the arms up at the shoulder.", "لف الرجلين لفوق ناحية الجسم.": "Turn the legs up toward the body.", "لف الرجلين ودخّل العجل جوه.": "Turn the legs and tuck the wheels inside.", "لف الساعد لفوق عند الكوع.": "Turn the forearm up at the elbow.", "لف الصندوق فوق الرجلين.": "Turn the bed over the legs.", "لف الصندوق لفوق من على الرجلين.": "Turn the bed up off the legs.", "لف الكابينة على جسم العربية.": "Turn the cab onto the truck body.", "لف الكابينة ونزّلها على الشاسيه.": "Turn the cab and lower it onto the chassis.", "لف المقدمة": "Turn the front", "لف المقدمة رجوع نص لفة.": "Turn the front half a turn back.", "لف المقدمة رجوع.": "Turn the front back.", "لف دراعات الكتف لبره.": "Swing the shoulder arms out.", "لف مقدمة الكابينة نص لفة.": "Turn the cab front half a turn.", "لمّ دراعات الكتف": "Tuck the shoulder arms", "مقدمة الكابينة": "Cab front", "نزّل البوم": "Lower the boom", "نزّل الجرافة": "Lower the bucket", "نزّل الجنازير": "Lower the tracks", "نزّل الجنازير تاني.": "Lower the tracks again.", "نزّل الجنازير لتحت.": "Lower the tracks down.", "نزّل الدراعات": "Lower the arms", "نزّل الدراعات تاني.": "Lower the arms again.", "نزّل الدراعات على الجنب.": "Lower the arms to the side.", "نزّل الدراعات لتحت": "Lower the arms down", "نزّل الدراعات وارفع الجسم.": "Lower the arms and lift the body.", "نزّل الدراعات واطبق ألواح الضهر.": "Lower the arms and fold the back plates.", "نزّل الرجلين": "Lower the legs", "نزّل الرجلين تاني.": "Lower the legs again.", "نزّل السقف والشكمان على الكابينة.": "Lower the roof and exhaust onto the cab.", "نزّل الكابينة": "Lower the cab", "نزّل الكابينة جوه الجسم.": "Lower the cab into the body.", "نزّل الكتفين والدراعات على جنب العربية.": "Lower the shoulders and arms to the side of the truck.", "نزّل ذراع الجرافة": "Lower the bucket arm", "نزّل عجل الضهر": "Lower the back wheels", "نزّل عربية النقل فوق الجسم تبقى الراس.": "Lower the dump truck onto the body to make the head.", "وسط الجسم": "Middle of the body", "وضع الشغل": "Work mode", "12 خطوة · قلاب": "12 steps · tipper", "13 خطوة · خلاطة": "13 steps · mixer", "12 خطوة · جرافة": "12 steps · loader", "10 خطوة · جنازير": "10 steps · tracks", "12 خطوة · أسطوانات": "12 steps · drums", "7 خطوات · الخمسة مع بعض": "7 steps · all five together", "حوّل الروبوت 🚛": "Transform the robot 🚛", "جاهز؟": "Ready?", "اسحب كل قطعة في اتجاه السهم.": "Drag each part the way the arrow points.", "شوف الحركة 👀": "Show me 👀", "من الأول ↺": "Start over ↺", "رجّعها روبوت 🤖": "Back to robot 🤖", "حوّلها عربية 🚛": "Back to the truck 🚛", "اختار الروبوت": "Pick a robot", "كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم": "Each robot becomes its own machine · drag each part the way the arrow points", "٥ روبوتات · باللمس": "5 robots · by touch", "بتحميل اللعبة…": "Loading the game…", "محتاج إنترنت عشان تفتح اللعبة. جرّب تاني.": "This game needs internet. Try again.", "روبوت جديد": "New robot", "قريبًا": "Coming soon", "اخلص الخمسة الأول": "Finish all five first", "العربية جاهزة!": "The truck is ready!", "الروبوت الكبير جاهز!": "The big robot is ready!", "الروبوت رجع!": "The robot is back!", "الخمسة رجعوا عربيات!": "The five are machines again!", "الخمسة اتجمعوا في روبوت واحد، خطوة بخطوة. جامد!": "All five came together into one robot, step by step. Nice!", "الروبوت الكبير اتفكّ ورجع خمس عربيات لوحدهم.": "The big robot came apart, and the five machines are back on their own.", "🧩 فكّهم تاني": "🧩 Take them apart", "🧩 جمّعهم تاني": "🧩 Put them together"};
+function t(s){ return (lang === 'en' && TR[s]) ? TR[s] : s; }
+function setLang(l){
+  lang = (l === 'en') ? 'en' : 'ar';
+  try { localStorage.setItem('toy_lang', lang); } catch(e){}
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+  applyStatic(); renderCards(); renderHudAll();
+}
+function applyStatic(){
+  var nodes = document.querySelectorAll('[data-ar]');
+  for (var i=0;i<nodes.length;i++){
+    var n = nodes[i];
+    var v = (lang === 'en') ? n.getAttribute('data-en') : n.getAttribute('data-ar');
+    if (v) n.innerHTML = v;
+  }
+  var lb = el('btnLang'); if (lb) lb.textContent = (lang === 'en') ? 'ع' : 'EN';
+}
+function chipFor(){
+  var rev = state.mode === 'rev';
+  if (state.done) return rev ? (lang === 'en' ? 'Back to robot ✓' : 'رجعت روبوت ✓')
+                             : (lang === 'en' ? ('Done ✓ ' + N + ' of ' + N) : ('خلصت ✓ ' + N + ' من ' + N));
+  if (rev) return (lang === 'en' ? 'Back · ' : 'رجوع · ') + STEPS[state.step].n + (lang === 'en' ? ' of ' : ' من ') + N;
+  return (lang === 'en' ? 'Step ' : 'خطوة ') + Math.min(N, state.step + 1) + (lang === 'en' ? ' of ' : ' من ') + N;
+}
+function setFinishText(){
+  if (!cur) return;
+  if (state.mode === 'rev'){
+    if (cur.id === 'combine'){
+      el('stepName').innerHTML = '<span>🚛</span> ' + t('الخمسة رجعوا عربيات!');
+      el('hint').textContent = t('الروبوت الكبير اتفكّ ورجع خمس عربيات لوحدهم.');
+    } else {
+      el('stepName').innerHTML = '<span>🤖</span> ' + t('الروبوت رجع!');
+      el('hint').textContent = (lang === 'en') ? 'You turned it back into a robot, step by step. Nice!' : 'رجّعت العربية روبوت تاني، خطوة بخطوة. جامد!';
+    }
+  } else if (cur.id === 'combine'){
+    el('stepName').innerHTML = '<span>🤖</span> ' + t('الروبوت الكبير جاهز!');
+    el('hint').textContent = t('الخمسة اتجمعوا في روبوت واحد، خطوة بخطوة. جامد!');
+  } else {
+    el('stepName').innerHTML = '<span>🎉</span> ' + t('العربية جاهزة!');
+    el('hint').textContent = (lang === 'en') ? ('All ' + N + ' steps done, all by hand. Nice!') : ('خلصت الـ' + N + ' خطوة كلها بإيدك. تحفة!');
+  }
+}
+function renderHudAll(){
+  if (!cur) return;
+  el('btnRev').innerHTML = (cur.id === 'combine') ? t('🧩 فكّهم تاني') : t('رجّعها روبوت 🤖');
+  el('btnFwd').innerHTML = (cur.id === 'combine') ? t('🧩 جمّعهم تاني') : t('حوّلها عربية 🚛');
+  el('stepChip').textContent = chipFor();
+  if (state.done) setFinishText();
+  else if (state.playing) updateHUD();
+  else {
+    el('stepName').innerHTML = t(cur.name);
+    el('hint').textContent = t('اسحب كل قطعة في اتجاه السهم.');
+  }
+}
+
 var soundOn = true, actx = null;
 
 function el(id){ return document.getElementById(id); }
@@ -883,16 +945,10 @@ function buildBar(){
 function updateHUD(){
   var st = STEPS[state.step];
   var rev = state.mode === 'rev';
-  if (state.done){
-    el('stepChip').textContent = rev ? 'رجعت روبوت ✓' : 'خلصت ✓ ' + N + ' من ' + N;
-  } else if (rev){
-    el('stepChip').textContent = 'رجوع · ' + (st.n) + ' من ' + N;
-  } else {
-    el('stepChip').textContent = 'خطوة ' + Math.min(N, state.step+1) + ' من ' + N;
-  }
+  el('stepChip').textContent = chipFor();
   if (!state.done){
-    el('stepName').innerHTML = '<span>' + st.n + '.</span> ' + (rev ? st.revName : st.name);
-    el('hint').textContent = rev ? st.revHint : st.hint;
+    el('stepName').innerHTML = '<span>' + st.n + '.</span> ' + t(rev ? st.revName : st.name);
+    el('hint').textContent = t(rev ? st.revHint : st.hint);
   }
   var segs = el('bar').children;
   for (var i=0;i<segs.length;i++){
@@ -1039,13 +1095,7 @@ function finish(){
   cam.theta = cur.theta || 0.62; cam.phi = 1.16;
   fitCamera();
   sndWin(); buzz([40,60,40]);
-  if (cur.id === 'combine'){
-    el('stepName').innerHTML = '<span>🤖</span> الروبوت الكبير جاهز!';
-    el('hint').textContent = 'الخمسة اتجمعوا في روبوت واحد، خطوة بخطوة. جامد!';
-  } else {
-    el('stepName').innerHTML = '<span>🎉</span> العربية جاهزة!';
-    el('hint').textContent = 'خلصت الـ' + N + ' خطوة كلها بإيدك. تحفة!';
-  }
+  setFinishText();
   el('btnHint').style.display = 'none';
   el('btnRev').style.display = 'flex';
   el('btnFwd').style.display = 'none';
@@ -1060,13 +1110,7 @@ function finishRev(){
   cam.theta = cur.theta || 0.62; cam.phi = 1.16;
   fitCamera();
   sndWin(); buzz([40,60,40]);
-  if (cur.id === 'combine'){
-    el('stepName').innerHTML = '<span>🚛</span> الخمسة رجعوا عربيات!';
-    el('hint').textContent = 'الروبوت الكبير اتفكّ ورجع خمس عربيات لوحدهم.';
-  } else {
-    el('stepName').innerHTML = '<span>🤖</span> الروبوت رجع!';
-    el('hint').textContent = 'رجّعت العربية روبوت تاني، خطوة بخطوة. جامد!';
-  }
+  setFinishText();
   el('btnHint').style.display = 'none';
   el('btnRev').style.display = 'none';
   el('btnFwd').style.display = 'flex';
@@ -1137,14 +1181,14 @@ function renderCards(){
       var lk = document.createElement('div');
       lk.className = 'card soon';
       lk.innerHTML = '<span class="cico" style="background:#2b3448">🔒</span>' +
-        '<span class="ctxt"><b>' + r.name + '</b><i>اخلص الخمسة الأول</i></span>';
+        '<span class="ctxt"><b>' + t(r.name) + '</b><i>' + t('اخلص الخمسة الأول') + '</i></span>';
       wrap.appendChild(lk);
       return;
     }
     var c = document.createElement('button');
     c.className = 'card' + (robotDone(r.id) ? ' done' : '');
     c.innerHTML = '<span class="cico" style="background:' + r.tint + '">' + r.icon + '</span>' +
-                  '<span class="ctxt"><b>' + r.name + '</b><i>' + r.sub + '</i></span>' +
+                  '<span class="ctxt"><b>' + t(r.name) + '</b><i>' + t(r.sub) + '</i></span>' +
                   '<span class="cgo">' + (robotDone(r.id) ? '✓' : '›') + '</span>';
     c.addEventListener('click', function(){
       hideHome();
@@ -1156,7 +1200,7 @@ function renderCards(){
   for (var k = ROBOTS.length; k < 5; k++){
     var d = document.createElement('div');
     d.className = 'card soon';
-    d.innerHTML = '<span class="cico">؟</span><span class="ctxt"><b>روبوت جديد</b><i>قريبًا</i></span>';
+    d.innerHTML = '<span class="cico">؟</span><span class="ctxt"><b>' + t('روبوت جديد') + '</b><i>' + t('قريبًا') + '</i></span>';
     wrap.appendChild(d);
   }
 }
@@ -1178,17 +1222,12 @@ function loadRobot(id){
   el('btnRev').style.display = 'none';
   el('btnFwd').style.display = 'none';
   el('btnReset').style.display = 'flex';
-  el('stepName').innerHTML = r.name;
-  el('hint').textContent = 'اسحب كل قطعة في اتجاه السهم.';
-  el('stepChip').textContent = 'خطوة 1 من ' + N;
+  el('stepName').innerHTML = t(r.name);
+  el('hint').textContent = t('اسحب كل قطعة في اتجاه السهم.');
+  el('stepChip').textContent = (lang === 'en' ? 'Step 1 of ' : 'خطوة 1 من ') + N;
   applyPose(P); model.updateMatrixWorld(true);
-  if (r.id === 'combine'){
-    el('btnRev').innerHTML = '🧩 فكّهم تاني';
-    el('btnFwd').innerHTML = '🧩 جمّعهم تاني';
-  } else {
-    el('btnRev').innerHTML = 'رجّعها روبوت 🤖';
-    el('btnFwd').innerHTML = 'حوّلها عربية 🚛';
-  }
+  el('btnRev').innerHTML = (r.id === 'combine') ? t('🧩 فكّهم تاني') : t('رجّعها روبوت 🤖');
+  el('btnFwd').innerHTML = (r.id === 'combine') ? t('🧩 جمّعهم تاني') : t('حوّلها عربية 🚛');
   cam.theta = r.theta || 0.62; cam.phi = r.phi || 1.16;
   fitCamera(); cam.r = cam.rWant;
   setHighlight(false);
@@ -1674,6 +1713,9 @@ ROBOTS = [
 /* ---------------- boot ---------------- */
 function init(){
   THREE = window.THREE;
+  setLang(lang);
+  var langBtn = el('btnLang');
+  if (langBtn) langBtn.addEventListener('click', function(){ setLang(lang === 'en' ? 'ar' : 'en'); });
   var canvas = el('cv');
   renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
