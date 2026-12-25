@@ -107,6 +107,25 @@
     .overlay h1{font-size:22px} .big{padding:12px 26px;font-size:17px}
   }
   html[dir="ltr"] .card{text-align:left;}
+  .sect{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#8fa3c8;padding:6px 4px 0;text-transform:uppercase;}
+  /* ---------- dark theme (Autobots) ---------- */
+  body[data-theme="dark"] #bg{background:radial-gradient(120% 80% at 50% 0%, #1c2233 0%, #0a0d16 45%, #04050a 100%);}
+  body[data-theme="dark"] #bottom{background:linear-gradient(180deg,rgba(2,4,8,0) 0%,rgba(2,4,8,.88) 30%,rgba(2,4,8,.98) 100%);}
+  body[data-theme="dark"] #stepChip{background:linear-gradient(180deg,#d8352f,#7d1210);border-color:#ff8a80;
+    box-shadow:0 4px 16px rgba(216,53,47,.4);}
+  body[data-theme="dark"] #brand{color:#93a4c4;}
+  body[data-theme="dark"] #bar i.done{background:#e23b32;box-shadow:0 0 8px rgba(226,59,50,.6);}
+  body[data-theme="dark"] #bar i.now{background:#7fb4ff;}
+  body[data-theme="dark"] #stepName span{color:#7fb4ff;}
+  body[data-theme="dark"] .btn{border-color:rgba(140,170,220,.22);background:rgba(120,160,220,.08);}
+  body[data-theme="dark"] .btn.gold{border-color:#e23b3288;background:rgba(226,59,50,.14);color:#ffc9c4;}
+  body[data-theme="dark"] #arrow{filter:drop-shadow(0 0 10px rgba(226,59,50,.8));}
+  body[data-theme="dark"] #home{background:linear-gradient(180deg,#080b13 0%,#0d1119 60%,#05070c 100%);}
+  body[data-theme="dark"] .card{background:linear-gradient(180deg,rgba(30,36,50,.97),rgba(16,20,30,.97));
+    border-color:rgba(140,170,220,.16);}
+  body[data-theme="dark"] .overlay{background:radial-gradient(80% 60% at 50% 40%, rgba(16,20,32,.94), rgba(3,4,8,.98));}
+  body[data-theme="dark"] .big{color:#1a0605;background:linear-gradient(180deg,#ff6a5e,#c4241f);
+    box-shadow:0 10px 26px rgba(196,36,31,.4);}
   html[dir="ltr"] .hsub{max-width:360px;}
   .langpill{align-self:center;margin:-6px 0 2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#dbe6ff;border-radius:999px;padding:7px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .langpill:active{transform:scale(.96);}
@@ -146,7 +165,7 @@
   <h1 data-ar="اختار <em>الروبوت</em>" data-en="Pick a <em>robot</em>">اختار <em>الروبوت</em></h1>
   <div class="hsub" data-ar="كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم" data-en="Each robot becomes its own machine · drag each part the way the arrow points">كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم</div>
   <div id="cards"></div>
-  <div class="hfoot" data-ar="٥ روبوتات · باللمس" data-en="5 robots · by touch">٥ روبوتات · باللمس</div>
+  <div class="hfoot" data-ar="٦ روبوتات جاهزين · باللمس" data-en="6 robots ready · by touch">٦ روبوتات جاهزين · باللمس</div>
 </div>
 
 <div id="confetti"></div>
@@ -193,7 +212,13 @@ var MCOL = {
   silver:  {color:0xd6dbe3, roughness:0.20, metalness:0.60},
   glass:   {color:0x1e3c5c, roughness:0.05, metalness:0.55},
   tyre:    {color:0x14151a, roughness:0.88, metalness:0.05},
-  amber:   {color:0xffb020, roughness:0.22, metalness:0.20, emissive:0x3a2200}
+  amber:   {color:0xffb020, roughness:0.22, metalness:0.20, emissive:0x3a2200},
+  red:     {color:0xb8231f, roughness:0.44, metalness:0.16},
+  redD:    {color:0x7d1210, roughness:0.52, metalness:0.14},
+  blue:    {color:0x1d4a93, roughness:0.30, metalness:0.42},
+  blueD:   {color:0x102b57, roughness:0.42, metalness:0.36},
+  chrome:  {color:0xe6ebf3, roughness:0.10, metalness:0.88},
+  steel:   {color:0x767e88, roughness:0.62, metalness:0.10}
 };
 function mat(key, part){
   var m = new THREE.MeshStandardMaterial(MCOL[key]);
@@ -742,7 +767,7 @@ function applyDump(p){
 }
 
 /* ---------------- steps ---------------- */
-var STEPS = null, cur = null, ROBOTS = [], N = 12;
+var STEPS = null, cur = null, ROBOTS = [], N = 12, LIGHTS = {};
 function dumpSteps(){ return [
   { n:1, name:'القاعدة', hint:'اسحب الرجلين لورا من الوسط.',
     revName:'ارجع الرجلين', revHint:'رجّع الرجلين تحت الجسم تاني.',
@@ -802,6 +827,33 @@ var cam = {theta:0.62, phi:1.16, r:6.4, rWant:6.4, target:null, tY:1.15, tX:0, t
 var lang = 'ar';
 try { lang = localStorage.getItem('toy_lang') || 'ar'; } catch(e){}
 var TR = {"ألواح الحماية": "Armour plates", "اربط الحفار في الجنب اليمين.": "Lock the excavator onto the right side.", "اربط اللودر في الجنب الشمال.": "Lock the loader onto the left side.", "ارجع الرجلين": "Legs back", "ارفع الجرافة تاني.": "Lift the bucket back up.", "ارفع الجسم": "Lift the body", "ارفع الجسم تاني.": "Lift the body back up.", "ارفع الجسم والبوم تاني.": "Lift the body and the boom again.", "ارفع الجنازير": "Lift the tracks", "ارفع الجنازير لفوق.": "Lift the tracks up.", "ارفع الدراعات": "Arms up", "ارفع الدراعات تاني.": "Raise the arms again.", "ارفع الدراعات لفوق تاني.": "Raise the arms back up.", "ارفع الدراعات من على جنب العربية.": "Lift the arms off the side of the truck.", "ارفع الذراع": "Raise the arm", "ارفع السقف": "Lift the roof", "ارفع السقف والشكمان تاني.": "Lift the roof and the exhaust again.", "ارفع الصندوق": "Lift the bed", "ارفع الكابينة": "Lift the cab", "ارفع الكابينة من على الجسم.": "Lift the cab off the body.", "ارفع الكابينة من على الشاسيه.": "Lift the cab off the chassis.", "ارفع الكتفين والدراعات تاني.": "Lift the shoulders and arms again.", "ارفع عربية النقل لفوق تاني.": "Lift the dump truck back up.", "استقيم البوم والدراع فوق الجسم.": "Straighten the boom and arm above the body.", "اسحب ألواح الحماية لبره من جنب الصندوق.": "Pull the armour plates out from the side of the bed.", "اسحب الحلة لفوق من على الشاسيه.": "Pull the drum up off the chassis.", "اسحب الحلة من على ضهر الروبوت لفوق.": "Pull the drum up off the robot's back.", "اسحب الرجلين لورا من الوسط.": "Drag the legs back from the middle.", "اسحب الكابينة لفوق من على الشاسيه.": "Pull the cab up off the chassis.", "اسحب المدحلة من تحت.": "Pull the roller out from underneath.", "اضغط لحد ما كل حاجة تقفل في مكانها.": "Press until everything locks into place.", "اطبق البوم": "Fold the boom", "اطبق البوم تاني.": "Fold the boom again.", "اطبق الجسم": "Fold the body", "اطبق الجسم العلوي تاني.": "Fold the upper body again.", "اطبق الدراع": "Fold the arm", "اطبق الدراع تاني.": "Fold the arm again.", "اطبق الشاسيه من قدام العربية.": "Fold the chassis in from the front of the truck.", "اطبق الصدر": "Fold the chest", "اطبق الضهر": "Fold the back", "اطبق الضهر تاني.": "Fold the back again.", "اطبق كابينة القيادة على الضهر.": "Fold the driver's cab onto the back.", "اطبق لوح الصدر تاني.": "Fold the chest plate again.", "اطبق مقدمة الكابينة": "Fold the cab front", "اطبق نص الجسم فوق الأسطوانات.": "Fold the middle of the body over the drums.", "اطبق وسط الجسم على الرجلين.": "Fold the middle of the body onto the legs.", "افتح الإطار": "Open the frame", "افتح الإطار تاني.": "Open the frame again.", "افتح الجسم العلوي والدراع.": "Open the upper body and the arm.", "افتح الرجلين": "Open the legs", "افتح الشاسيه": "Open the chassis", "افتح الكابينة": "Open the cab", "افتح الكابينة تاني.": "Open the cab again.", "افتح كابينة القيادة": "Open the driver's cab", "افتح لوح الصدر والضهر": "Open the chest and back plates", "افتح لوح الصدر والكتفين.": "Open the chest plate and the shoulders.", "افتح مقدمة الكابينة الكبيرة لبره.": "Open the big cab front outwards.", "افتح مقدمة الكابينة لبره.": "Open the cab front outwards.", "افرد الجسم": "Unfold the body", "افرد الجسم تاني.": "Unfold the body again.", "افرد الرجلين من تاني.": "Unfold the legs again.", "افرد الساعد لتحت تاني.": "Unfold the forearm back down.", "افرد الساعدين": "Unfold the forearms", "افرد نص الجسم": "Unfold the middle of the body", "اقفل الإطار على الأسطوانات.": "Lock the frame onto the drums.", "الأسطوانات": "The drums", "البوم": "The boom", "البوم والدراع": "Boom and arm", "الجرافة": "The bucket", "الجسم": "The body", "الجسم (١)": "Body (1)", "الجسم (٢)": "Body (2)", "الجنازير": "The tracks", "الحفار": "The excavator", "الحفار جاهز": "Excavator ready", "الحلة": "The drum", "الخمسة اتجمعوا في روبوت واحد! 🤖": "All five are one robot now! 🤖", "الخمسة رجعوا": "The five are back", "الخمسة عربيات لوحدهم تاني!": "Five machines on their own again!", "الدراع": "The arm", "الدراع الشمال": "Left arm", "الدراع اليمين": "Right arm", "الدراعات": "The arms", "الراس": "The head", "الرجلين": "The legs", "الرجلين (١)": "Legs (1)", "الرجلين (٢)": "Legs (2)", "الرجلين والعجل": "Legs and wheels", "الروبوت الكبير": "The big robot", "الروبوت الكبير جاهز": "The big robot is ready", "الروبوت رجع": "The robot is back", "الروبوت واقف تاني! 🤖": "The robot is standing again! 🤖", "الساعدين": "The forearms", "الشاسيه": "The chassis", "الصدر والضهر": "Chest and back", "الصندوق القلاب": "The dump bed", "العجل الأمامي": "Front wheels", "العجل الخلفي": "Rear wheels", "العربية جاهزة": "The truck is ready", "القاعدة": "The base", "القفل": "The lock", "الكابينة": "The cab", "الكابينة على الجسم": "Cab onto the body", "الكتفين والدراعات": "Shoulders and arms", "الكتفين والضهر": "Shoulders and back", "اللودر": "The loader", "اللودر جاهز": "Loader ready", "المدحلة": "The roller", "المدحلة جاهزة": "Roller ready", "بعّد الحفار عن الجنب.": "Move the excavator away from the side.", "بعّد اللودر عن الجنب.": "Move the loader away from the side.", "تثبيت الحلة": "Seat the drum", "تثبيت الذراع": "Seat the arm", "تثبيت العجل": "Seat the wheels", "ثبّت الجنازير… الحفار جاهز! 🚜": "Tracks locked… the excavator is ready! 🚜", "حط المدحلة تحت تبقى الرجلين.": "Put the roller underneath to make the legs.", "خلصت الـ12 خطوة! 🚜": "All 12 steps done! 🚜", "خلصت الـ12 خطوة. مبروك! 🚛": "All 12 steps done. Nice work! 🚛", "خلصت الـ13 خطوة! 🚛": "All 13 steps done! 🚛", "دخّل ألواح الحماية جوه ضهر العربية.": "Push the armour plates into the back of the truck.", "دخّل العجل جوه الرجلين.": "Push the wheels into the legs.", "دراعات الكتف": "Shoulder arms", "ذراع الجرافة": "Bucket arm", "رجّع الأسطوانات": "Put the drums back", "رجّع الأسطوانات جوه الرجلين.": "Put the drums back inside the legs.", "رجّع البوم على الضهر.": "Put the boom back on the back.", "رجّع الجرافة على الذراع.": "Put the bucket back on the arm.", "رجّع الجرافة لفوق الراس.": "Put the bucket back above the head.", "رجّع الحلة": "Put the drum back", "رجّع الخلاطة على جنب تاني.": "Move the mixer back to the side.", "رجّع الدراعات جوه.": "Fold the arms back in.", "رجّع الرجلين تحت الجسم تاني.": "Put the legs back under the body.", "رجّع العجل الأمامي": "Put the front wheels back", "رجّع ضهر العربية في مكانه.": "Put the back of the truck back in place.", "رجّع مقدمة الكابينة جوه تاني.": "Put the cab front back inside.", "رجّع مقدمة الكابينة جوه.": "Put the cab front back inside.", "ريّح البوم والجرافة، ولف الجسم على الشاسيه.": "Rest the boom and bucket, and turn the body onto the chassis.", "زحلق العجل الأمامي ناحية الكابينة.": "Slide the front wheels toward the cab.", "زحلق العجل لبره تاني.": "Slide the wheels back out.", "زحلق اللوحين لبره تاني.": "Slide both plates back out.", "زحلق عربية الخلاطة على النص تبقى جسم الروبوت الكبير.": "Slide the mixer truck to the middle to become the big robot's body.", "زحلق لوح الصدر ولوح الضهر على النص.": "Slide the chest plate and the back plate to the middle.", "سقف الكابينة": "Cab roof", "شيل الراس": "Take the head off", "شيل الرجلين": "Take the legs off", "صدر الروبوت": "The robot's chest", "ضم الجنازير": "Close the tracks", "ضم الجنازير تحت الجسم.": "Close the tracks under the body.", "ضم الرجلين لبعض.": "Bring the legs together.", "ضم الرجلين لبعض، واطبق القدم لتحت.": "Bring the legs together and fold the feet down.", "ضهر العربية": "The back of the truck", "طلّع ألواح الحماية": "Pull the armour plates out", "طلّع البوم خالص وافرد الدراع.": "Raise the boom fully and unfold the arm.", "طلّع البوم من على ضهر الجسم.": "Lift the boom off the back of the body.", "طلّع الجرافة على الذراع.": "Raise the bucket onto the arm.", "طلّع الحلة": "Lift the drum", "طلّع الدراعات": "Lift the arms", "طلّع الرجلين": "Lift the legs", "طلّع الرجلين والعجل تاني.": "Lift the legs and wheels again.", "طلّع العجل": "Pull the wheels out", "طلّع العجل من الرجلين تاني.": "Pull the wheels out of the legs again.", "طلّع الكتفين": "Lift the shoulders", "طلّع كابينة الزجاج من الجسم.": "Lift the glass cab out of the body.", "عجل الرجلين": "Leg wheels", "عجل الضهر": "Back wheels", "عربية الخلاطة": "The mixer truck", "عربية الخلاطة جاهزة": "The mixer truck is ready", "عربية النقل القلاب": "The dump truck", "فرد الرجلين": "Spread the legs", "فرد الرجلين تاني.": "Spread the legs again.", "فرّق الجنازير": "Spread the tracks", "فرّق الجنازير تاني.": "Spread the tracks again.", "فرّق الرجلين": "Spread the legs", "فرّق الرجلين تاني.": "Spread the legs again.", "فرّق الرجلين وفرد القدم.": "Spread the legs and flatten the feet.", "فكّ الجسم": "Detach the body", "فكّ الدراع الشمال": "Detach the left arm", "فكّ الدراع اليمين": "Detach the right arm", "فكّ القفل": "Unlock", "فكّ القفل تاني.": "Unlock again.", "فكّ اللفة": "Unwind", "فكّ لف الجرافة": "Unwind the bucket", "فكّ نص اللفة": "Unwind half a turn", "قفل الإطار": "Lock the frame", "كابينة القيادة": "The driver's cab", "كمّل البوم": "Finish the boom", "كمّل اللفة": "Finish the turn", "كمّل تطبيق الجسم.": "Finish folding the body.", "كمّل تنزيل الدراعات لتحت.": "Keep lowering the arms.", "كمّل تنزيل لحد ما الذراع يستقيم.": "Keep lowering until the arm is straight.", "كمّل فرد البوم لفوق.": "Keep unfolding the boom upwards.", "كمّل لف الحلة لحد ما تقعد على الشاسيه.": "Keep turning the drum until it sits on the chassis.", "كمّل لف الدراعات لحد ما العجل يقعد.": "Keep turning the arms until the wheels sit down.", "كمّل لف الدراعات لفوق، وافتح ألواح الضهر.": "Keep turning the arms up, and open the back plates.", "كمّل لف الرجلين لحد ما يبقوا مسطحين.": "Keep turning the legs until they are flat.", "كمّل لف المقدمة لحد الآخر.": "Keep turning the front all the way.", "لف الأسطوانات على بره وقصّر الرجلين.": "Swing the drums out and shorten the legs.", "لف الجرافة": "Turn the bucket", "لف الجرافة رجوع.": "Turn the bucket back.", "لف الجرافة فوق الراس للناحية التانية.": "Swing the bucket over the head the other way.", "لف الجرافة لفوق فوق الراس.": "Swing the bucket up over the head.", "لف الجسم": "Turn the body", "لف الجسم لقدام فوق الأسطوانات.": "Turn the body forward over the drums.", "لف الجنازير لفوق جنب الجسم.": "Turn the tracks up beside the body.", "لف الحلة لفوق على الضهر تاني.": "Turn the drum back up onto the back.", "لف الدراعات بالعجل لفوق من عند الكتف.": "Turn the arms with the wheels up at the shoulder.", "لف الدراعات لفوق من عند الكتف.": "Turn the arms up at the shoulder.", "لف الرجلين لفوق ناحية الجسم.": "Turn the legs up toward the body.", "لف الرجلين ودخّل العجل جوه.": "Turn the legs and tuck the wheels inside.", "لف الساعد لفوق عند الكوع.": "Turn the forearm up at the elbow.", "لف الصندوق فوق الرجلين.": "Turn the bed over the legs.", "لف الصندوق لفوق من على الرجلين.": "Turn the bed up off the legs.", "لف الكابينة على جسم العربية.": "Turn the cab onto the truck body.", "لف الكابينة ونزّلها على الشاسيه.": "Turn the cab and lower it onto the chassis.", "لف المقدمة": "Turn the front", "لف المقدمة رجوع نص لفة.": "Turn the front half a turn back.", "لف المقدمة رجوع.": "Turn the front back.", "لف دراعات الكتف لبره.": "Swing the shoulder arms out.", "لف مقدمة الكابينة نص لفة.": "Turn the cab front half a turn.", "لمّ دراعات الكتف": "Tuck the shoulder arms", "مقدمة الكابينة": "Cab front", "نزّل البوم": "Lower the boom", "نزّل الجرافة": "Lower the bucket", "نزّل الجنازير": "Lower the tracks", "نزّل الجنازير تاني.": "Lower the tracks again.", "نزّل الجنازير لتحت.": "Lower the tracks down.", "نزّل الدراعات": "Lower the arms", "نزّل الدراعات تاني.": "Lower the arms again.", "نزّل الدراعات على الجنب.": "Lower the arms to the side.", "نزّل الدراعات لتحت": "Lower the arms down", "نزّل الدراعات وارفع الجسم.": "Lower the arms and lift the body.", "نزّل الدراعات واطبق ألواح الضهر.": "Lower the arms and fold the back plates.", "نزّل الرجلين": "Lower the legs", "نزّل الرجلين تاني.": "Lower the legs again.", "نزّل السقف والشكمان على الكابينة.": "Lower the roof and exhaust onto the cab.", "نزّل الكابينة": "Lower the cab", "نزّل الكابينة جوه الجسم.": "Lower the cab into the body.", "نزّل الكتفين والدراعات على جنب العربية.": "Lower the shoulders and arms to the side of the truck.", "نزّل ذراع الجرافة": "Lower the bucket arm", "نزّل عجل الضهر": "Lower the back wheels", "نزّل عربية النقل فوق الجسم تبقى الراس.": "Lower the dump truck onto the body to make the head.", "وسط الجسم": "Middle of the body", "وضع الشغل": "Work mode", "12 خطوة · قلاب": "12 steps · tipper", "13 خطوة · خلاطة": "13 steps · mixer", "12 خطوة · جرافة": "12 steps · loader", "10 خطوة · جنازير": "10 steps · tracks", "12 خطوة · أسطوانات": "12 steps · drums", "7 خطوات · الخمسة مع بعض": "7 steps · all five together", "حوّل الروبوت 🚛": "Transform the robot 🚛", "جاهز؟": "Ready?", "اسحب كل قطعة في اتجاه السهم.": "Drag each part the way the arrow points.", "شوف الحركة 👀": "Show me 👀", "من الأول ↺": "Start over ↺", "رجّعها روبوت 🤖": "Back to robot 🤖", "حوّلها عربية 🚛": "Back to the truck 🚛", "اختار الروبوت": "Pick a robot", "كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم": "Each robot becomes its own machine · drag each part the way the arrow points", "٥ روبوتات · باللمس": "5 robots · by touch", "بتحميل اللعبة…": "Loading the game…", "محتاج إنترنت عشان تفتح اللعبة. جرّب تاني.": "This game needs internet. Try again.", "روبوت جديد": "New robot", "قريبًا": "Coming soon", "اخلص الخمسة الأول": "Finish all five first", "العربية جاهزة!": "The truck is ready!", "الروبوت الكبير جاهز!": "The big robot is ready!", "الروبوت رجع!": "The robot is back!", "الخمسة رجعوا عربيات!": "The five are machines again!", "الخمسة اتجمعوا في روبوت واحد، خطوة بخطوة. جامد!": "All five came together into one robot, step by step. Nice!", "الروبوت الكبير اتفكّ ورجع خمس عربيات لوحدهم.": "The big robot came apart, and the five machines are back on their own.", "🧩 فكّهم تاني": "🧩 Take them apart", "🧩 جمّعهم تاني": "🧩 Put them together"};
+var TRX = {"الأوتوبوتس":"Autobots","٦ روبوتات جاهزين · باللمس":"6 robots ready · by touch","عربيات الورشة":"Workshop trucks","بامبلبي":"Bumblebee","سايدسوايب":"Sideswipe","جاز":"Jazz",
+"أوبتيموس برايم":"Optimus Prime","12 خطوة · تريلا":"12 steps · semi truck",
+"الرجلين":"The legs","ضم الرجلين لبعض من النص.":"Bring the legs together from the middle.",
+"فرّق الرجلين":"Spread the legs","فرّق الرجلين تاني.":"Spread the legs again.",
+"لف الرجلين":"Swing the legs","لف الرجلين لفوق ورا الكابينة.":"Swing the legs up behind the cab.",
+"نزّل الرجلين":"Lower the legs","نزّل الرجلين تاني.":"Lower the legs again.",
+"الشاسيه":"The chassis","نزّل الشاسيه والعجل لتحت.":"Lower the chassis and the wheels down.",
+"ارفع الشاسيه":"Lift the chassis","ارفع الشاسيه تاني.":"Lift the chassis again.",
+"الدراعات":"The arms","نزّل الدراعات على جنب الكابينة.":"Lower the arms to the side of the cab.",
+"ارفع الدراعات":"Arms up","ارفع الدراعات تاني.":"Raise the arms again.",
+"الكتفين":"The shoulders","اطبق الكتفين على جسم الكابينة.":"Fold the shoulders onto the cab body.",
+"افتح الكتفين":"Open the shoulders","بعّد الكتفين تاني.":"Move the shoulders back out.",
+"الكابينة":"The cab","نزّل صدر الكابينة على الشاسيه.":"Lower the cab body onto the chassis.",
+"ارفع الكابينة":"Lift the cab","ارفع صدر الكابينة تاني.":"Lift the cab body back up.",
+"قدام الكابينة":"Front of the cab","زحلق الكابينة لقدام فوق العجل.":"Slide the cab forward over the wheels.",
+"رجّع الكابينة":"Put the cab back","رجّع الكابينة لورا تاني.":"Slide the cab back again.",
+"السقف":"The roof","لف السقف يبقى شكل الكابينة.":"Tilt the roof into the cab shape.",
+"نزّل السقف":"Lower the roof","رجّع السقف تاني.":"Put the roof back.",
+"الراس":"The head","دخّل الراس جوه الكابينة.":"Sink the head inside the cab.",
+"طلّع الراس":"Bring the head out","طلّع الراس تاني.":"Bring the head back out.",
+"الشبكة":"The grille","نزّل الشبكة تحت على وش الكابينة.":"Lower the grille onto the front of the cab.",
+"ارفع الشبكة":"Raise the grille","رجّع الشبكة لفوق.":"Put the grille back up.",
+"الأكصدام":"The bumper","نزّل الأكصدام قدام الكابينة.":"Lower the bumper to the front of the cab.",
+"ارفع الأكصدام":"Raise the bumper","رجّع الأكصدام لفوق.":"Put the bumper back up.",
+"الشكمان والضهر":"Stacks and back","رجّع الشكمان والضهر… أوبتيموس جاهز! 🚛":"Stacks and back plate in… Optimus is ready! 🚛",
+"افتح الضهر":"Open the back","افتح الضهر والشكمان تاني.":"Open the back and the stacks again."};
+for (var _tk in TRX) TR[_tk] = TRX[_tk];
 function t(s){ return (lang === 'en' && TR[s]) ? TR[s] : s; }
 function setLang(l){
   lang = (l === 'en') ? 'en' : 'ar';
@@ -1174,13 +1226,48 @@ function robotDone(id){
 }
 function markDone(id){ try { localStorage.setItem('toy_done_' + id, '1'); } catch(e){} }
 function allFiveDone(){
-  for (var i=0;i<ROBOTS.length;i++){ if (!ROBOTS[i].locked && !robotDone(ROBOTS[i].id)) return false; }
+  for (var i=0;i<ROBOTS.length;i++){ var r = ROBOTS[i]; if (r.grp === 'machines' && !r.locked && !robotDone(r.id)) return false; }
   return true;
+}
+/* ---------------- per-robot theme (dark for the Autobots) ---------------- */
+function applyTheme(name){
+  var dark = (name === 'dark');
+  document.body.setAttribute('data-theme', dark ? 'dark' : 'light');
+  if (!scene) return;
+  if (dark){
+    scene.fog = new THREE.Fog(0x05070c, 9, 26);
+    LIGHTS.hemi.color.setHex(0x2b3a5c); LIGHTS.hemi.groundColor.setHex(0x05070c); LIGHTS.hemi.intensity = 0.55;
+    LIGHTS.key.color.setHex(0xfff1e0); LIGHTS.key.intensity = 0.80;
+    LIGHTS.rim.color.setHex(0xe23b32); LIGHTS.rim.intensity = 0.55;
+    LIGHTS.fill.color.setHex(0x6fa8ff); LIGHTS.fill.intensity = 0.42;
+  } else {
+    scene.fog = null;
+    LIGHTS.hemi.color.setHex(0xc8d8ff); LIGHTS.hemi.groundColor.setHex(0x1b2130); LIGHTS.hemi.intensity = 0.58;
+    LIGHTS.key.color.setHex(0xfff6ea); LIGHTS.key.intensity = 0.92;
+    LIGHTS.rim.color.setHex(0x9d7bff); LIGHTS.rim.intensity = 0.55;
+    LIGHTS.fill.color.setHex(0xcfe0ff); LIGHTS.fill.intensity = 0.26;
+  }
 }
 function renderCards(){
   var wrap = el('cards'); if (!wrap) return;
   wrap.innerHTML = '';
+  var lastGrp = null;
   ROBOTS.forEach(function(r, i){
+    if (r.grp !== lastGrp){
+      lastGrp = r.grp;
+      var hd = document.createElement('div');
+      hd.className = 'sect';
+      hd.textContent = t(r.grp === 'autobots' ? 'الأوتوبوتس' : 'عربيات الورشة');
+      wrap.appendChild(hd);
+    }
+    if (r.soon){
+      var sn = document.createElement('div');
+      sn.className = 'card soon';
+      sn.innerHTML = '<span class="cico" style="background:#2b3448">' + r.icon + '</span>' +
+        '<span class="ctxt"><b>' + t(r.name) + '</b><i>' + t('قريبًا') + '</i></span>';
+      wrap.appendChild(sn);
+      return;
+    }
     if (r.locked && !allFiveDone()){
       var lk = document.createElement('div');
       lk.className = 'card soon';
@@ -1212,6 +1299,7 @@ function loadRobot(id){
   var r = ROBOTS[0];
   for (var i=0;i<ROBOTS.length;i++) if (ROBOTS[i].id === id) r = ROBOTS[i];
   cur = r; N = r.n; state.big = !!r.big;
+  applyTheme(r.theme);
   while (model.children.length) model.remove(model.children[0]);
   model.position.set(0,0,0); model.rotation.set(0,0,0);
   root.position.set(0,0,0);
@@ -1695,23 +1783,278 @@ function combineSteps(){ return [
     grp:[], to:{}, anchor:[G.mMixer, [0,1.6,0]] }
 ]; }
 
+
+/* ============================================================
+   AUTOBOT 1 — Optimus Prime: heavy cab-over semi (red cab, blue chassis)
+   ============================================================ */
+var OPT_ZERO = {legs:0, knees:0, waist:0, arms:0, shoulders:0, chest:0, cab:0,
+                shield:0, head:0, grille:0, stacks:0, wheels:0, back:0, bump:0};
+
+function buildOptimus(){
+  clearParts();
+
+  /* ---- chassis / pelvis: carries all four wheels ---- */
+  var pelvis = new THREE.Group(); pelvis.position.set(0, 1.30, 0); model.add(pelvis);
+  G.pelvis = pelvis;
+  pelvis.add(bx(0.58, 0.26, 0.90, 'blueD', null, 0, 0, 0));
+  pelvis.add(bx(0.40, 0.11, 0.94, 'chrome', null, 0, 0.13, 0));
+  pelvis.add(bx(0.52, 0.12, 0.26, 'blue', null, 0, -0.04, 0.34));
+  [-1,1].forEach(function(s){
+    var fw = new THREE.Group(); fw.position.set(0.40*s, -0.10, -0.12); pelvis.add(fw);
+    G[s<0?'whlL':'whlR'] = fw;
+    fw.add(wheel(0.27, 0.20));
+    var rw = new THREE.Group(); rw.position.set(0, 0, -0.46); fw.add(rw);
+    G[s<0?'whl2L':'whl2R'] = rw;
+    var a = wheel(0.29, 0.22); a.position.set(0, -0.02, 0.04); rw.add(a);
+    var b = wheel(0.29, 0.22); b.position.set(0, -0.02, -0.20); rw.add(b);
+    var fender = bx(0.10, 0.30, 0.34, 'blue', null, 0.09*s, 0.10, -0.06); rw.add(fender);
+  });
+
+  pelvis.add(bx(0.80, 0.11, 0.64, 'blueD', null, 0, 0.17, -0.54));      // rear deck
+  [-1,1].forEach(function(s){
+    pelvis.add(bx(0.22, 0.09, 0.70, 'blue', null, 0.38*s, 0.23, -0.50)); // rear fenders
+    pelvis.add(bx(0.06, 0.26, 0.10, 'chrome', null, 0.44*s, 0.14, -0.06));
+  });
+
+  /* ---- legs (flip up behind the cab in truck form) ---- */
+  [-1,1].forEach(function(s){
+    var hip = new THREE.Group(); hip.position.set(0.23*s, -0.13, 0); pelvis.add(hip);
+    var side = s < 0 ? 'legL' : 'legR';
+    G[side] = hip;
+    hip.add(bx(0.36, 0.52, 0.42, 'blue', side, 0, -0.26, 0));
+    hip.add(bx(0.06, 0.30, 0.34, 'chrome', side, 0.19*s, -0.24, 0.02));
+    var shin = new THREE.Group(); shin.position.set(0, -0.52, 0); hip.add(shin);
+    G[s < 0 ? 'shinL' : 'shinR'] = shin;
+    shin.add(bx(0.32, 0.54, 0.38, 'blueD', side, 0, -0.27, 0));
+    shin.add(bx(0.34, 0.09, 0.40, 'chrome', side, 0, -0.50, 0));
+    shin.add(bx(0.16, 0.20, 0.04, 'glass', side, 0, -0.22, 0.20));
+    var foot = new THREE.Group(); foot.position.set(0, -0.56, 0); shin.add(foot);
+    G[s < 0 ? 'footL' : 'footR'] = foot;
+    foot.add(bx(0.36, 0.18, 0.56, 'chrome', side, 0, -0.09, 0.06));
+    foot.add(bx(0.30, 0.07, 0.10, 'blueD', side, 0, -0.12, 0.34));
+  });
+
+  /* ---- torso: the red cab, front face = windshield + grille ---- */
+  var torso = new THREE.Group(); torso.position.set(0, 1.96, 0); model.add(torso);
+  G.torso = torso;
+  torso.add(bx(0.90, 1.00, 0.62, 'red', null, 0, 0, 0));
+  torso.add(bx(0.94, 0.09, 0.66, 'redD', null, 0, 0.49, 0));
+  torso.add(bx(0.86, 0.09, 0.60, 'blueD', null, 0, -0.49, 0));
+  [-1,1].forEach(function(s){
+    torso.add(bx(0.12, 0.52, 0.40, 'redD', null, 0.50*s, 0.04, 0.02));
+    torso.add(bx(0.10, 0.06, 0.30, 'blackD', null, 0.47*s, -0.18, 0.04));
+  });
+  /* windshield frame + glass (the two chest windows) */
+  var shield = new THREE.Group(); shield.position.set(0, 0.24, 0.30); torso.add(shield);
+  G.shield = shield;
+  shield.add(bx(0.86, 0.38, 0.05, 'blackD', 'shield', 0, 0, 0));
+  shield.add(bx(0.38, 0.30, 0.06, 'glass', 'shield', 0.21, 0, 0.02));
+  shield.add(bx(0.38, 0.30, 0.06, 'glass', 'shield', -0.21, 0, 0.02));
+  shield.add(bx(0.05, 0.32, 0.07, 'redD', 'shield', 0, 0, 0.03));
+  shield.add(bx(0.90, 0.05, 0.07, 'redD', 'shield', 0, 0.20, 0.03));
+  /* grille (drops onto the lower front) */
+  var grille = new THREE.Group(); grille.position.set(0, -0.10, 0.31); torso.add(grille);
+  G.grille = grille;
+  grille.add(bx(0.56, 0.30, 0.06, 'chrome', 'grille', 0, 0, 0));
+  [-1.5,-0.5,0.5,1.5].forEach(function(k){
+    grille.add(bx(0.50, 0.035, 0.03, 'blackD', 'grille', 0, k*0.065, 0.04));
+  });
+  grille.add(bx(0.12, 0.09, 0.05, 'amber', 'grille', 0.36, -0.22, 0.02));
+  grille.add(bx(0.12, 0.09, 0.05, 'amber', 'grille', -0.36, -0.22, 0.02));
+  /* bumper + lower valance */
+  var bump = new THREE.Group(); bump.position.set(0, -0.52, 0.10); torso.add(bump);
+  G.bump = bump;
+  bump.add(bx(0.98, 0.15, 0.16, 'chrome', 'bump', 0, -0.06, 0.14));
+  bump.add(bx(0.86, 0.26, 0.14, 'redD', 'bump', 0, 0.08, 0.02));
+  bump.add(bx(0.20, 0.10, 0.10, 'blackD', 'bump', 0, -0.06, 0.26));
+  /* head */
+  var head = new THREE.Group(); head.position.set(0, 0.68, 0.02); torso.add(head);
+  G.head = head;
+  head.add(bx(0.32, 0.26, 0.30, 'blue', 'head', 0, 0.02, 0));
+  head.add(bx(0.22, 0.18, 0.05, 'silver', 'head', 0, 0, 0.16));
+  head.add(bx(0.06, 0.05, 0.03, 'glass', 'head', 0.06, 0.06, 0.185));
+  head.add(bx(0.06, 0.05, 0.03, 'glass', 'head', -0.06, 0.06, 0.185));
+  head.add(bx(0.10, 0.06, 0.04, 'chrome', 'head', 0, -0.07, 0.17));
+  head.add(bx(0.10, 0.09, 0.24, 'blue', 'head', 0, 0.17, 0.0));
+  head.add(bx(0.05, 0.16, 0.10, 'blue', 'head', 0.175, 0.02, -0.02));
+  head.add(bx(0.05, 0.16, 0.10, 'blue', 'head', -0.175, 0.02, -0.02));
+  /* back plate -> rear wall of the cab */
+  var back = new THREE.Group(); back.position.set(0, 0.10, -0.38); torso.add(back);
+  G.back = back;
+  back.add(bx(0.78, 0.66, 0.20, 'red', 'back', 0, 0, 0));
+  back.add(bx(0.70, 0.10, 0.22, 'redD', 'back', 0, 0.28, 0));
+  back.add(bx(0.20, 0.34, 0.22, 'blueD', 'back', 0, -0.12, 0.02));
+  /* smokestacks */
+  [-1,1].forEach(function(s){
+    var st = new THREE.Group(); st.position.set(0.30*s, 0.42, -0.34); torso.add(st);
+    G[s < 0 ? 'stackL' : 'stackR'] = st;
+    var tube = cyl(0.062, 0.66, 'steel', s<0?'stackL':'stackR', 14); tube.position.set(0, 0.33, 0); st.add(tube);
+    var cap = cyl(0.08, 0.08, 'blackD', s<0?'stackL':'stackR', 14); cap.position.set(0, 0.68, 0); st.add(cap);
+    var heat = bx(0.15, 0.24, 0.15, 'blackD', s<0?'stackL':'stackR', 0, 0.18, 0); st.add(heat);
+    var base = bx(0.14, 0.10, 0.14, 'blueD', s<0?'stackL':'stackR', 0, 0.02, 0); st.add(base);
+  });
+  /* arms */
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'armL' : 'armR';
+    var sh = new THREE.Group(); sh.position.set(0.55*s, 0.30, 0); torso.add(sh);
+    G[side] = sh;
+    sh.add(bx(0.28, 0.28, 0.34, 'red', side, 0, 0, 0));
+    sh.add(bx(0.20, 0.34, 0.24, 'blue', side, 0, -0.28, 0));
+    var fore = new THREE.Group(); fore.position.set(0, -0.46, 0); sh.add(fore);
+    G[side === 'armL' ? 'foreL' : 'foreR'] = fore;
+    fore.add(bx(0.24, 0.36, 0.26, 'blue', side, 0, -0.18, 0));
+    fore.add(bx(0.22, 0.16, 0.24, 'chrome', side, 0, -0.40, 0));
+    fore.add(bx(0.05, 0.20, 0.20, 'redD', side, 0.12*s, -0.16, 0));
+  });
+}
+
+function applyOptimus(p){
+  var L = function(a,b,t){ return a + (b-a)*(t||0); };
+  var t = p;
+  /* legs: squeeze together, then flip up behind the cab */
+  if (G.legL && G.legR){
+    var sp = L(0.23, 0.19, t.legs);
+    G.legL.position.x = -sp; G.legR.position.x = sp;
+    G.legL.rotation.x = L(0, -2.00, t.knees);
+    G.legR.rotation.x = L(0, -2.00, t.knees);
+    G.shinL.rotation.x = L(0, -1.20, t.knees);
+    G.shinR.rotation.x = L(0, -1.20, t.knees);
+    G.footL.rotation.x = L(0, 0.90, t.legs * 0.6 + t.knees * 0.4);
+    G.footR.rotation.x = L(0, 0.90, t.legs * 0.6 + t.knees * 0.4);
+  }
+  /* chassis down */
+  if (G.pelvis){
+    G.pelvis.position.y = L(1.30, 0.39, t.waist);
+    G.pelvis.position.z = L(0, -0.06, t.waist);
+  }
+  /* cab body down, then forward */
+  if (G.torso){
+    G.torso.position.y = L(1.96, 1.00, t.chest);
+    G.torso.position.z = L(0, 0.30, t.cab);
+    G.torso.rotation.x = L(0, 0, t.cab);
+  }
+  /* arms fold flat against the cab sides */
+  if (G.armL && G.armR){
+    [-1,1].forEach(function(s){
+      var sh = (s < 0) ? G.armL : G.armR;
+      var fo = (s < 0) ? G.foreL : G.foreR;
+      sh.position.x = L(0.55, 0.28, t.arms) * s;
+      sh.position.y = L(0.30, -0.02, t.shoulders);
+      sh.position.z = L(0, -0.06, t.shoulders);
+      sh.rotation.z = L(0, 0, t.arms) * s;
+      sh.rotation.y = L(0, 0, t.shoulders) * s;
+      sh.rotation.x = L(0, 0, t.arms);
+      fo.rotation.x = L(0, -2.90, t.arms);
+    });
+  }
+  /* roof cap lifts into a fairing */
+  if (G.shield) G.shield.rotation.x = L(0, -0.05, t.shield);
+  /* head sinks into the chest */
+  if (G.head){
+    G.head.position.y = L(0.68, -0.06, t.head);
+    G.head.position.z = L(0.02, 0.06, t.head);
+    var sc = L(1.06, 0.60, t.head);
+    G.head.scale.set(sc, sc, sc);
+  }
+  /* grille drops to the bottom of the front face */
+  if (G.grille){
+    G.grille.position.y = L(-0.10, -0.26, t.grille);
+    G.grille.position.z = L(0.31, 0.33, t.grille);
+  }
+  /* bumper swings down and forward */
+  if (G.bump){
+    G.bump.position.y = L(-0.52, -0.60, t.bump);
+    G.bump.position.z = L(0.10, 0.24, t.bump);
+    G.bump.rotation.x = L(0, 0.10, t.bump);
+  }
+  /* back plate becomes the cab's rear wall */
+  if (G.back){
+    G.back.position.z = L(-0.38, -0.14, t.back);
+    G.back.position.y = L(0.10, 0.54, t.back);
+    G.back.rotation.x = L(0, -1.5708, t.back);
+  }
+  /* stacks settle at the rear corners */
+  if (G.stackL && G.stackR){
+    G.stackL.position.y = L(0.42, 0.30, t.stacks);
+    G.stackR.position.y = L(0.42, 0.30, t.stacks);
+    G.stackL.position.z = L(-0.34, -0.46, t.stacks);
+    G.stackR.position.z = L(-0.34, -0.46, t.stacks);
+    G.stackL.position.x = L(-0.30, -0.38, t.stacks);
+    G.stackR.position.x = L(0.30, 0.38, t.stacks);
+  }
+  /* wheels settle under the chassis */
+  if (G.whlL && G.whlR){
+    G.whlL.position.x = L(-0.40, -0.46, t.wheels);
+    G.whlR.position.x = L(0.40, 0.46, t.wheels);
+    G.whlL.position.z = L(-0.12, 0.42, t.wheels);
+    G.whlR.position.z = L(-0.12, 0.42, t.wheels);
+    G.whl2L.position.z = L(-0.46, -0.84, t.wheels);
+    G.whl2R.position.z = L(-0.46, -0.84, t.wheels);
+  }
+}
+
+function optimusSteps(){ return [
+  { n:1, name:'الرجلين', hint:'ضم الرجلين لبعض من النص.',
+    revName:'فرّق الرجلين', revHint:'فرّق الرجلين تاني.',
+    grp:['legL','legR'], to:{legs:1}, anchor:[G.pelvis, [0,-0.2,0]] },
+  { n:2, name:'لف الرجلين', hint:'لف الرجلين لفوق ورا الكابينة.',
+    revName:'نزّل الرجلين', revHint:'نزّل الرجلين تاني.',
+    grp:['legL','legR'], to:{knees:1}, anchor:[G.legR, [0,-0.3,0]] },
+  { n:3, name:'الشاسيه', hint:'نزّل الشاسيه والعجل لتحت.',
+    revName:'ارفع الشاسيه', revHint:'ارفع الشاسيه تاني.',
+    grp:['whlL','whlR'], to:{waist:1}, anchor:[G.whlR, [0,0,0]] },
+  { n:4, name:'الدراعات', hint:'نزّل الدراعات على جنب الكابينة.',
+    revName:'ارفع الدراعات', revHint:'ارفع الدراعات تاني.',
+    grp:['armL','armR'], to:{arms:1}, anchor:[G.armR, [0,-0.2,0]] },
+  { n:5, name:'الكتفين', hint:'اطبق الكتفين على جسم الكابينة.',
+    revName:'افتح الكتفين', revHint:'بعّد الكتفين تاني.',
+    grp:['armL','armR'], to:{shoulders:1}, anchor:[G.armL, [0,0,0]] },
+  { n:6, name:'الكابينة', hint:'نزّل صدر الكابينة على الشاسيه.',
+    revName:'ارفع الكابينة', revHint:'ارفع صدر الكابينة تاني.',
+    grp:['torso'], to:{chest:1}, anchor:[G.torso, [0,0.2,0.3]] },
+  { n:7, name:'قدام الكابينة', hint:'زحلق الكابينة لقدام فوق العجل.',
+    revName:'رجّع الكابينة', revHint:'رجّع الكابينة لورا تاني.',
+    grp:['torso'], to:{cab:1}, anchor:[G.torso, [0,0.3,0.3]] },
+  { n:8, name:'السقف', hint:'لف السقف يبقى شكل الكابينة.',
+    revName:'نزّل السقف', revHint:'رجّع السقف تاني.',
+    grp:['shield'], to:{shield:1}, anchor:[G.shield, [0,0.1,0]] },
+  { n:9, name:'الراس', hint:'دخّل الراس جوه الكابينة.',
+    revName:'طلّع الراس', revHint:'طلّع الراس تاني.',
+    grp:['head'], to:{head:1}, anchor:[G.head, [0,0.1,0]] },
+  { n:10, name:'الشبكة', hint:'نزّل الشبكة تحت على وش الكابينة.',
+    revName:'ارفع الشبكة', revHint:'رجّع الشبكة لفوق.',
+    grp:['grille'], to:{grille:1}, anchor:[G.grille, [0,0,0]] },
+  { n:11, name:'الأكصدام', hint:'نزّل الأكصدام قدام الكابينة.',
+    revName:'ارفع الأكصدام', revHint:'رجّع الأكصدام لفوق.',
+    grp:['bump'], to:{bump:1}, anchor:[G.bump, [0,0,0.1]] },
+  { n:12, name:'الشكمان والضهر', hint:'رجّع الشكمان والضهر… أوبتيموس جاهز! 🚛',
+    revName:'افتح الضهر', revHint:'افتح الضهر والشكمان تاني.',
+    grp:['stackL','stackR','back','whlL','whlR'], to:{stacks:1, back:1, wheels:1}, anchor:[G.stackR, [0,0.3,0]] }
+]; }
+
 /* ---------------- registry ---------------- */
 var DUMP_ZERO = {legFold:0, legTuck:0, legClose:0, foot:0, armUp:0, armOut:0, fore:0,
                  armDown:0, panelOpen:0, panelIn:0, chest:0, back:0, bed:0,
                  cabOut:0, cabRot:0, head:0};
 ROBOTS = [
+  { id:'optimus', name:'أوبتيموس برايم', sub:'12 خطوة · تريلا', icon:'🚛', tint:'#c4241f',
+    n:12, build:buildOptimus, zero:OPT_ZERO, apply:applyOptimus, steps:optimusSteps,
+    theta:0.70, phi:1.14, grp:'autobots', theme:'dark' },
+  { id:'bumblebee', name:'بامبلبي', sub:'قريبًا', icon:'🐝', tint:'#f2c200', grp:'autobots', soon:true },
+  { id:'sideswipe', name:'سايدسوايب', sub:'قريبًا', icon:'🏎️', tint:'#e23b32', grp:'autobots', soon:true },
+  { id:'jazz', name:'جاز', sub:'قريبًا', icon:'🎧', tint:'#3aa0e2', grp:'autobots', soon:true },
   { id:'dump',   name:'عربية النقل القلاب', sub:'12 خطوة · قلاب',    icon:'🚛', tint:'#7cb50a',
-    n:12, build:buildDump,   zero:DUMP_ZERO, apply:applyDump,   steps:dumpSteps },
+    n:12, build:buildDump,   zero:DUMP_ZERO, apply:applyDump, grp:'machines',   steps:dumpSteps },
   { id:'mixer',  name:'عربية الخلاطة',     sub:'13 خطوة · خلاطة',  icon:'🚚', tint:'#b9c2cc',
-    n:13, build:buildMixer,  zero:MIX_ZERO,  apply:applyMixer,  steps:mixerSteps },
+    n:13, build:buildMixer,  zero:MIX_ZERO,  apply:applyMixer, grp:'machines',  steps:mixerSteps },
   { id:'loader', name:'اللودر',            sub:'12 خطوة · جرافة',  icon:'🚜', tint:'#8fd11a',
-    n:12, build:buildLoader, zero:LOAD_ZERO, apply:applyLoader, steps:loaderSteps },
+    n:12, build:buildLoader, zero:LOAD_ZERO, apply:applyLoader, grp:'machines', steps:loaderSteps },
   { id:'digger', name:'الحفار',            sub:'10 خطوة · جنازير', icon:'🏗️', tint:'#3a3f4a',
-    n:10, build:buildDigger, zero:DIG_ZERO,  apply:applyDigger, steps:diggerSteps },
+    n:10, build:buildDigger, zero:DIG_ZERO,  apply:applyDigger, grp:'machines', steps:diggerSteps },
   { id:'roller', name:'المدحلة',           sub:'12 خطوة · أسطوانات', icon:'🛞', tint:'#d9dde3',
-    n:12, build:buildRoller, zero:ROL_ZERO,  apply:applyRoller, steps:rollerSteps, theta:1.25 },
+    n:12, build:buildRoller, zero:ROL_ZERO,  apply:applyRoller, grp:'machines', steps:rollerSteps, theta:1.25 },
   { id:'combine', name:'الروبوت الكبير',    sub:'7 خطوات · الخمسة مع بعض', icon:'🤖', tint:'#ffd54a',
-    n:7, build:buildCombine, zero:COMB_ZERO, apply:applyCombine, steps:combineSteps, theta:0.06, phi:1.34, big:true, locked:true }
+    n:7, build:buildCombine, zero:COMB_ZERO, apply:applyCombine, steps:combineSteps, grp:'machines', theta:0.06, phi:1.34, big:true, locked:true }
 ];
 
 /* ---------------- boot ---------------- */
@@ -1735,8 +2078,8 @@ function init(){
   camera.position.set(0, 2.4, 6.4);
   raycaster = new THREE.Raycaster();
 
-  var hemi = new THREE.HemisphereLight(0xc8d8ff, 0x1b2130, 0.58); scene.add(hemi);
-  var key = new THREE.DirectionalLight(0xfff6ea, 0.92);
+  var hemi = new THREE.HemisphereLight(0xc8d8ff, 0x1b2130, 0.58); scene.add(hemi); LIGHTS.hemi = hemi;
+  var key = new THREE.DirectionalLight(0xfff6ea, 0.92); LIGHTS.key = key;
   key.position.set(3.2, 6.5, 4.2);
   key.castShadow = true;
   key.shadow.mapSize.width = 1024; key.shadow.mapSize.height = 1024;
@@ -1745,8 +2088,8 @@ function init(){
   key.shadow.camera.near = 1; key.shadow.camera.far = 20;
   key.shadow.bias = -0.0015;
   scene.add(key);
-  var rim = new THREE.DirectionalLight(0x9d7bff, 0.55); rim.position.set(-4.5, 3.2, -4.5); scene.add(rim);
-  var fill = new THREE.DirectionalLight(0xcfe0ff, 0.26); fill.position.set(-1.5, 1.2, 6); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0x9d7bff, 0.55); rim.position.set(-4.5, 3.2, -4.5); scene.add(rim); LIGHTS.rim = rim;
+  var fill = new THREE.DirectionalLight(0xcfe0ff, 0.26); fill.position.set(-1.5, 1.2, 6); scene.add(fill); LIGHTS.fill = fill;
 
   cam.target = new THREE.Vector3(0, 1.15, 0);
   root = new THREE.Group(); model = new THREE.Group(); root.add(model); scene.add(root);
