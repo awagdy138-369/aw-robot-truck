@@ -472,9 +472,10 @@ function fitCamera(){
   var aspect = window.innerWidth / Math.max(1, window.innerHeight);
   var fov = camera.fov * Math.PI / 180;
   var usable = Math.max(0.42, (window.innerHeight - 240) / Math.max(1, window.innerHeight));
+  var sizeH = Math.hypot(size.x, size.z) * 0.78;
   var dV = (size.y / 2) / Math.tan(fov / 2) / usable;
-  var dH = (size.x / 2) / Math.tan(fov / 2) / (aspect * usable);
-  var want = clamp(Math.max(dV, dH) * 1.12, 3.4, 16);
+  var dH = (sizeH / 2) / Math.tan(fov / 2) / (aspect * usable);
+  var want = clamp(Math.max(dV, dH) * 1.18, 3.4, 18);
   if (!cam.rWant || Math.abs(want - cam.rWant) / cam.rWant > 0.18) cam.rWant = want;
 }
 
@@ -898,7 +899,7 @@ function animate(){
     pulseHighlight(time);
     updateArrow();
   }
-  if (state.done) cam.theta += 0.0035;
+  if (state.done) cam.theta += 0.0022;
   updateCamera();
   renderer.render(scene, camera);
 }
