@@ -108,6 +108,8 @@
   }
   html[dir="ltr"] .card{text-align:left;}
   html[dir="ltr"] .hsub{max-width:360px;}
+  .langpill{align-self:center;margin:-6px 0 2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#dbe6ff;border-radius:999px;padding:7px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .langpill:active{transform:scale(.96);}
 </style>
 </head>
 <body>
@@ -140,6 +142,7 @@
 </div>
 
 <div id="home" class="overlay">
+  <button id="btnLang2" class="langpill">English</button>
   <h1 data-ar="اختار <em>الروبوت</em>" data-en="Pick a <em>robot</em>">اختار <em>الروبوت</em></h1>
   <div class="hsub" data-ar="كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم" data-en="Each robot becomes its own machine · drag each part the way the arrow points">كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم</div>
   <div id="cards"></div>
@@ -815,6 +818,7 @@ function applyStatic(){
     if (v) n.innerHTML = v;
   }
   var lb = el('btnLang'); if (lb) lb.textContent = (lang === 'en') ? 'ع' : 'EN';
+  var lb2 = el('btnLang2'); if (lb2) lb2.textContent = (lang === 'en') ? 'العربية' : 'English';
 }
 function chipFor(){
   var rev = state.mode === 'rev';
@@ -1716,6 +1720,8 @@ function init(){
   setLang(lang);
   var langBtn = el('btnLang');
   if (langBtn) langBtn.addEventListener('click', function(){ setLang(lang === 'en' ? 'ar' : 'en'); });
+  var langBtn2 = el('btnLang2');
+  if (langBtn2) langBtn2.addEventListener('click', function(){ setLang(lang === 'en' ? 'ar' : 'en'); });
   var canvas = el('cv');
   renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
