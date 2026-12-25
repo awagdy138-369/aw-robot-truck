@@ -799,7 +799,7 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 
 /* ---------------- camera ---------------- */
 function updateCamera(){
-  cam.r += (cam.rWant - cam.r) * 0.12;
+  cam.r += (cam.rWant - cam.r) * (state.big ? 0.18 : 0.12);
   cam.target.y += (cam.tY - cam.target.y) * 0.10;
   cam.target.x += ((cam.tX||0) - cam.target.x) * 0.10;
   cam.target.z += ((cam.tZ||0) - cam.target.z) * 0.10;
@@ -815,7 +815,7 @@ function fitCamera(){
   var box = new THREE.Box3().setFromObject(model);
   var size = new THREE.Vector3(); box.getSize(size);
   var ctr = new THREE.Vector3(); box.getCenter(ctr);
-  cam.tY = ctr.y + 0.05; cam.tX = ctr.x; cam.tZ = ctr.z;
+  cam.tY = ctr.y + 0.05; cam.tX = state.big ? 0 : ctr.x; cam.tZ = state.big ? 0 : ctr.z;
   var aspect = window.innerWidth / Math.max(1, window.innerHeight);
   var fov = camera.fov * Math.PI / 180;
   var usable = Math.max(0.42, (window.innerHeight - 240) / Math.max(1, window.innerHeight));
@@ -1581,8 +1581,8 @@ function buildCombine(){
   spine.visible = false;
   outerModel.add(spine);
   var starts = {
-    mDump:   [0.0, 5.0, -3.4], mMixer: [3.5, 2.6, -2.0], mDigger: [3.3, 2.0, 1.2],
-    mLoader: [-3.3, 2.0, 1.2], mRoller: [0.0, 1.4, 3.4]
+    mDump:   [0.0, 4.2, -2.0], mMixer: [2.0, 2.2, -1.2], mDigger: [1.55, 1.7, 0.9],
+    mLoader: [-1.55, 1.7, 0.9], mRoller: [0.0, 1.1, 2.2]
   };
   for (var key in starts){
     var g2 = G[key];
@@ -1773,9 +1773,11 @@ function init(){
 }
 
 /* ---------------- main loop ---------------- */
+var fitTick = 0;
 function animate(){
   requestAnimationFrame(animate);
   var time = performance.now() / 1000;
+  if (state.big && state.playing && (++fitTick % 12 === 0)) fitCamera();
 
   // ground clamp + shadow blob
   if (state.dirty){
