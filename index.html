@@ -1039,8 +1039,13 @@ function finish(){
   cam.theta = cur.theta || 0.62; cam.phi = 1.16;
   fitCamera();
   sndWin(); buzz([40,60,40]);
-  el('stepName').innerHTML = '<span>🎉</span> العربية جاهزة!';
-  el('hint').textContent = 'خلصت الـ' + N + ' خطوة كلها بإيدك. تحفة!';
+  if (cur.id === 'combine'){
+    el('stepName').innerHTML = '<span>🤖</span> الروبوت الكبير جاهز!';
+    el('hint').textContent = 'الخمسة اتجمعوا في روبوت واحد، خطوة بخطوة. جامد!';
+  } else {
+    el('stepName').innerHTML = '<span>🎉</span> العربية جاهزة!';
+    el('hint').textContent = 'خلصت الـ' + N + ' خطوة كلها بإيدك. تحفة!';
+  }
   el('btnHint').style.display = 'none';
   el('btnRev').style.display = 'flex';
   el('btnFwd').style.display = 'none';
@@ -1055,8 +1060,13 @@ function finishRev(){
   cam.theta = cur.theta || 0.62; cam.phi = 1.16;
   fitCamera();
   sndWin(); buzz([40,60,40]);
-  el('stepName').innerHTML = '<span>🤖</span> الروبوت رجع!';
-  el('hint').textContent = 'رجّعت العربية روبوت تاني، خطوة بخطوة. جامد!';
+  if (cur.id === 'combine'){
+    el('stepName').innerHTML = '<span>🚛</span> الخمسة رجعوا عربيات!';
+    el('hint').textContent = 'الروبوت الكبير اتفكّ ورجع خمس عربيات لوحدهم.';
+  } else {
+    el('stepName').innerHTML = '<span>🤖</span> الروبوت رجع!';
+    el('hint').textContent = 'رجّعت العربية روبوت تاني، خطوة بخطوة. جامد!';
+  }
   el('btnHint').style.display = 'none';
   el('btnRev').style.display = 'none';
   el('btnFwd').style.display = 'flex';
@@ -1172,6 +1182,13 @@ function loadRobot(id){
   el('hint').textContent = 'اسحب كل قطعة في اتجاه السهم.';
   el('stepChip').textContent = 'خطوة 1 من ' + N;
   applyPose(P); model.updateMatrixWorld(true);
+  if (r.id === 'combine'){
+    el('btnRev').innerHTML = '🧩 فكّهم تاني';
+    el('btnFwd').innerHTML = '🧩 جمّعهم تاني';
+  } else {
+    el('btnRev').innerHTML = 'رجّعها روبوت 🤖';
+    el('btnFwd').innerHTML = 'حوّلها عربية 🚛';
+  }
   cam.theta = r.theta || 0.62; cam.phi = r.phi || 1.16;
   fitCamera(); cam.r = cam.rWant;
   setHighlight(false);
