@@ -56,6 +56,28 @@
   @keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
   #arrow.on svg{animation:nudge 1.15s ease-in-out infinite;}
 
+
+  /* ---------- home ---------- */
+  #home{justify-content:flex-start;padding:30px 18px 18px;overflow-y:auto;background:linear-gradient(180deg,#0d1526 0%,#131c30 60%,#0b1220 100%);}
+  #home h1{font-size:25px;text-align:center;}
+  .hsub{color:#b9c7e4;font-size:13.5px;text-align:center;margin:7px 0 18px;line-height:1.5;max-width:330px;}
+  #cards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:430px;}
+  .card{display:flex;align-items:center;gap:12px;width:100%;padding:11px 13px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(38,48,72,.97),rgba(23,30,46,.97));
+    border:1px solid rgba(255,255,255,.13);color:#eaf0ff;font-family:inherit;text-align:right;
+    cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.35);}
+  .card:active{transform:scale(.98);}
+  .card .cico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;
+    justify-content:center;font-size:23px;flex:0 0 44px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);}
+  .card .ctxt{flex:1;display:flex;flex-direction:column;gap:3px;}
+  .card b{font-size:15.5px;font-weight:900;}
+  .card i{font-style:normal;font-size:12px;color:#9fb0d0;}
+  .card .cgo{font-size:22px;color:#ffd54a;padding-inline-start:4px;}
+  .card.done .cgo{color:#8ce34a;}
+  .card.soon{opacity:.42;}
+  .card.soon .cico{background:#2b3448;color:#7f8db0;box-shadow:none;}
+  .hfoot{margin-top:auto;padding-top:16px;color:#7f8db0;font-size:12px;}
+
   /* ---------- overlays ---------- */
   .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
     justify-content:center;text-align:center;padding:24px;gap:14px;
@@ -107,18 +129,19 @@
   <div id="tools">
     <button class="btn gold" id="btnHint">شوف الحركة 👀</button>
     <button class="btn small" id="btnReset">من الأول ↺</button>
-    <button class="btn gold" id="btnAgain2" style="display:none">تاني من الأول ↺</button>
+    <button class="btn gold" id="btnRev" style="display:none">رجّعها روبوت 🤖</button>
+    <button class="btn gold" id="btnFwd" style="display:none">حوّلها عربية 🚛</button>
+    <button class="btn small" id="btnHome">🏠</button>
     <button class="btn small" id="btnSound">🔊</button>
   </div>
 </div>
 
-<div id="startOverlay" class="overlay">
-  <h1>حوّل <em>الروبوت</em> لعربية نقل</h1>
-  <p>12 خطوة باللمس، زي ما تكون ماسك اللعبة في إيدك.<br>اسحب كل قطعة في اتجاه السهم لحد ما تسمع «تك» وتثبت في مكانها.</p>
-  <button class="big" id="btnStart">يلا نبدأ</button>
+<div id="home" class="overlay">
+  <h1>اختار <em>الروبوت</em></h1>
+  <div class="hsub">كل روبوت بيتحوّل عربية لوحده · اسحب كل قطعة في اتجاه السهم</div>
+  <div id="cards"></div>
+  <div class="hfoot">٥ روبوتات · باللمس</div>
 </div>
-
-
 
 <div id="confetti"></div>
 <div id="loading"><div class="spin"></div> بتحميل اللعبة…</div>
@@ -196,10 +219,15 @@ function lerp(a,b,t){ return a + (b-a)*t; }
 function easeInOut(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
 
 /* ---------------- the model ---------------- */
-function buildModel(){
-  root = new THREE.Group();
-  model = new THREE.Group();
-  root.add(model);
+function clearParts(){
+  var blob = G.blob;
+  for (var k in G) delete G[k];
+  G.blob = blob;
+  for (var k2 in PART_MATS) delete PART_MATS[k2];
+  for (var k3 in HIT) delete HIT[k3];
+}
+function buildDump(){
+  clearParts();
 
   /* ===== pelvis / chassis ===== */
   var pelvis = new THREE.Group(); pelvis.position.set(0, 1.02, 0); model.add(pelvis);
@@ -340,21 +368,314 @@ function buildModel(){
   front.add(bx(0.90, 0.30, 0.10, 'green', 'cabfront', 0, -0.10, 0.04));
   front.add(bx(0.70, 0.16, 0.05, 'blackD', 'cabfront', 0, -0.10, 0.10));
 
-  /* ground shadow blob */
-  var shadowGeo = new THREE.CircleGeometry(1.55, 40);
-  var shMat = new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.36, depthWrite:false});
-  G.blob = new THREE.Mesh(shadowGeo, shMat);
-  G.blob.rotation.x = -Math.PI/2; G.blob.position.y = 0.002; G.blob.scale.set(1,1,1);
-  scene.add(G.blob);
+}
 
-  scene.add(root);
+/* ================= ROBOT 2 — cement mixer ================= */
+function buildMixer(){
+  clearParts();
+
+  var pelvis = new THREE.Group(); pelvis.position.set(0, 1.02, 0); model.add(pelvis);
+  G.pelvis = pelvis;
+  pelvis.add(bx(0.60, 0.34, 0.50, 'black', null, 0, 0, 0));
+  pelvis.add(bx(0.48, 0.10, 0.56, 'purpleD', null, 0, 0.15, 0));
+  [-1,1].forEach(function(s){
+    var w = wheel(0.245, 0.20); w.position.set(0.52*s, -0.02, 0.50); pelvis.add(w);
+    var w2 = wheel(0.245, 0.20); w2.position.set(0.52*s, -0.02, -0.88); pelvis.add(w2);
+  });
+
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'legL' : 'legR';
+    var hip = new THREE.Group(); hip.position.set(0.235*s, -0.06, 0); pelvis.add(hip);
+    G[side] = hip;
+    hip.add(bx(0.38, 0.86, 0.52, 'green', side, 0, -0.44, 0));
+    hip.add(bx(0.02, 0.34, 0.34, 'greenD', side, 0.195*s, -0.40, 0.02));
+    hip.add(bx(0.03, 0.10, 0.42, 'grey', side, 0.195*s, -0.62, 0));
+    hip.add(bx(0.34, 0.04, 0.50, 'greenD', side, 0, -0.70, 0.01));
+    var foot = new THREE.Group(); foot.position.set(0, -0.86, 0); hip.add(foot);
+    G[s < 0 ? 'footL' : 'footR'] = foot;
+    foot.add(bx(0.42, 0.18, 0.58, 'green', side, 0, -0.09, 0.06));
+    foot.add(bx(0.34, 0.09, 0.10, 'blackD', side, 0, -0.12, 0.36));
+    foot.add(bx(0.42, 0.05, 0.16, 'grey', side, 0, -0.16, -0.20));
+  });
+
+  var torso = new THREE.Group(); torso.position.set(0, 1.58, 0); model.add(torso);
+  G.torso = torso;
+  torso.add(bx(0.84, 0.74, 0.52, 'purple', null, 0, 0, 0));
+  torso.add(bx(0.88, 0.12, 0.56, 'purpleD', null, 0, 0.33, 0));
+  torso.add(bx(0.86, 0.10, 0.54, 'blackD', null, 0, -0.34, 0));
+  torso.add(bx(0.30, 0.22, 0.03, 'silver', null, 0, 0.06, 0.265));
+  torso.add(bx(0.03, 0.36, 0.34, 'purpleD', null, 0.425, 0.02, 0.02));
+  torso.add(bx(0.03, 0.36, 0.34, 'purpleD', null, -0.425, 0.02, 0.02));
+  var head = new THREE.Group(); head.position.set(0, 0.50, 0.02); torso.add(head);
+  G.head = head;
+  head.add(bx(0.34, 0.30, 0.34, 'black', null, 0, 0, 0));
+  head.add(bx(0.26, 0.09, 0.03, 'amber', null, 0, 0.02, 0.175));
+
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'armL' : 'armR';
+    var sh = new THREE.Group(); sh.position.set(0.52*s, 0.24, 0); torso.add(sh);
+    G[side] = sh;
+    var w = wheel(0.235, 0.185); w.position.set(0.13*s, 0.02, 0); sh.add(w);
+    sh.add(bx(0.26, 0.30, 0.34, 'black', side, 0, -0.05, 0));
+    var upper = new THREE.Group(); upper.position.set(0.02*s, -0.20, 0); sh.add(upper);
+    G[side+'Upper'] = upper;
+    upper.add(bx(0.22, 0.36, 0.26, 'grey', side, 0, -0.16, 0));
+    var fore = new THREE.Group(); fore.position.set(0, -0.36, 0); upper.add(fore);
+    G[s<0?'foreL':'foreR'] = fore;
+    fore.add(bx(0.26, 0.36, 0.28, 'green', s<0?'foreL':'foreR', 0, -0.18, 0));
+    fore.add(bx(0.24, 0.18, 0.26, 'blackD', s<0?'foreL':'foreR', 0, -0.44, 0.01));
+  });
+
+  /* silver drum, stowed upright behind the shoulders */
+  var drum = new THREE.Group(); drum.position.set(0, 1.90, -0.30); model.add(drum);
+  G.drum = drum;
+  var di = new THREE.Group(); drum.add(di); G.drumInner = di;
+  var dbody = cyl(0.40, 1.05, 'silver', 'drum', 26); dbody.rotation.x = Math.PI/2; dbody.position.set(0, 0, -0.55); di.add(dbody);
+  var nose = cyl(0.30, 0.30, 'silver', 'drum', 24); nose.rotation.x = Math.PI/2; nose.position.set(0, 0.02, -1.18); di.add(nose);
+  var dback = cyl(0.30, 0.26, 'grey', 'drum', 24); dback.rotation.x = Math.PI/2; dback.position.set(0, 0, 0.02); di.add(dback);
+  var ring1 = cyl(0.415, 0.06, 'grey', 'drum', 26); ring1.rotation.x = Math.PI/2; ring1.position.set(0, 0, -0.30); di.add(ring1);
+  var ring2 = cyl(0.415, 0.06, 'grey', 'drum', 26); ring2.rotation.x = Math.PI/2; ring2.position.set(0, 0, -0.80); di.add(ring2);
+  di.add(bx(0.26, 0.02, 0.34, 'grey', 'drum', 0, 0.39, -0.55));
+  drum.add(bx(0.70, 0.10, 0.16, 'purpleD', 'drum', 0, -0.36, -0.05));
+
+  /* big green cab */
+  var cab = new THREE.Group(); cab.position.set(0, 0.95, 0.32); model.add(cab);
+  G.cab = cab;
+  cab.add(bx(0.94, 0.84, 0.70, 'green', 'cab', 0, 0.10, 0));
+  cab.add(bx(0.86, 0.40, 0.10, 'glass', 'cab', 0, 0.22, 0.34));
+  cab.add(bx(0.96, 0.10, 0.74, 'greenD', 'cab', 0, 0.50, 0));
+  cab.add(bx(0.78, 0.26, 0.06, 'blackD', 'cab', 0, -0.20, 0.35));
+  cab.add(bx(0.16, 0.10, 0.05, 'amber', 'cab', 0.30, -0.06, 0.36));
+  cab.add(bx(0.16, 0.10, 0.05, 'amber', 'cab', -0.30, -0.06, 0.36));
+  cab.add(bx(0.05, 0.40, 0.44, 'greenD', 'cab', 0.475, 0.10, 0));
+  cab.add(bx(0.05, 0.40, 0.44, 'greenD', 'cab', -0.475, 0.10, 0));
+  var cf = new THREE.Group(); cf.position.set(0, -0.32, 0.34); cab.add(cf);
+  G.cabFront = cf;
+  cf.add(bx(0.90, 0.34, 0.10, 'green', 'cabfront', 0, -0.10, 0.04));
+  cf.add(bx(0.70, 0.16, 0.05, 'blackD', 'cabfront', 0, -0.10, 0.10));
+}
+
+/* ================= ROBOT 3 — wheel loader ================= */
+function buildLoader(){
+  clearParts();
+
+  var pelvis = new THREE.Group(); pelvis.position.set(0, 1.02, 0); model.add(pelvis);
+  G.pelvis = pelvis;
+  pelvis.add(bx(0.60, 0.34, 0.52, 'purple', null, 0, 0, 0));
+  pelvis.add(bx(0.86, 0.16, 0.40, 'purpleD', null, 0, -0.12, 0));
+  [-1,1].forEach(function(s){
+    var w = wheel(0.30, 0.22); w.position.set(0.60*s, -0.06, -0.62); pelvis.add(w);
+  });
+
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'legL' : 'legR';
+    var hip = new THREE.Group(); hip.position.set(0.30*s, -0.06, 0); pelvis.add(hip);
+    G[side] = hip;
+    hip.add(bx(0.46, 0.80, 0.60, 'green', side, 0, -0.42, 0));
+    hip.add(bx(0.03, 0.36, 0.40, 'greenD', side, 0.24*s, -0.40, 0.02));
+    hip.add(bx(0.40, 0.05, 0.56, 'greenD', side, 0, -0.68, 0.01));
+    var w = wheel(0.26, 0.20); w.position.set(0.25*s, -0.30, 0.02); hip.add(w);
+    var foot = new THREE.Group(); foot.position.set(0, -0.82, 0); hip.add(foot);
+    G[s < 0 ? 'footL' : 'footR'] = foot;
+    foot.add(bx(0.46, 0.18, 0.62, 'green', side, 0, -0.09, 0.06));
+    foot.add(bx(0.38, 0.09, 0.10, 'blackD', side, 0, -0.12, 0.38));
+  });
+
+  var torso = new THREE.Group(); torso.position.set(0, 1.58, 0); model.add(torso);
+  G.torso = torso;
+  torso.add(bx(0.80, 0.72, 0.52, 'purple', null, 0, 0, 0));
+  torso.add(bx(0.60, 0.46, 0.05, 'silver', null, 0, 0.08, 0.27));
+  torso.add(bx(0.84, 0.12, 0.56, 'purpleD', null, 0, 0.33, 0));
+  var head = new THREE.Group(); head.position.set(0, 0.50, 0.0); torso.add(head);
+  G.head = head;
+  head.add(bx(0.34, 0.28, 0.34, 'green', null, 0, 0, 0));
+  head.add(bx(0.26, 0.09, 0.03, 'amber', null, 0, 0.02, 0.175));
+
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'armL' : 'armR';
+    var sh = new THREE.Group(); sh.position.set(0.56*s, 0.20, 0); torso.add(sh);
+    G[side] = sh;
+    var w = wheel(0.30, 0.22); w.position.set(0.10*s, 0.04, 0); sh.add(w);
+    sh.add(bx(0.26, 0.32, 0.36, 'purple', side, 0, -0.06, 0));
+    var upper = new THREE.Group(); upper.position.set(0.02*s, -0.22, 0); sh.add(upper);
+    G[side+'Upper'] = upper;
+    upper.add(bx(0.22, 0.34, 0.26, 'grey', side, 0, -0.15, 0));
+    var fore = new THREE.Group(); fore.position.set(0, -0.34, 0); upper.add(fore);
+    G[s<0?'foreL':'foreR'] = fore;
+    fore.add(bx(0.24, 0.34, 0.26, 'purple', s<0?'foreL':'foreR', 0, -0.17, 0));
+    fore.add(bx(0.22, 0.16, 0.24, 'green', s<0?'foreL':'foreR', 0, -0.40, 0.01));
+  });
+
+  var mast = new THREE.Group(); mast.position.set(0, 1.90, 0.22); model.add(mast);
+  G.mast = mast;
+  mast.add(bx(0.20, 0.20, 0.90, 'green', 'mast', 0, 0.0, 0.45));
+  mast.add(bx(0.12, 0.12, 0.70, 'greenD', 'mast', 0.24, -0.02, 0.40));
+  mast.add(bx(0.12, 0.12, 0.70, 'greenD', 'mast', -0.24, -0.02, 0.40));
+  var bucket = new THREE.Group(); bucket.position.set(0, 0, 0.95); mast.add(bucket);
+  G.bucket = bucket;
+  bucket.add(bx(1.10, 0.34, 0.42, 'green', 'bucket', 0, 0.10, 0.10));
+  bucket.add(bx(1.10, 0.10, 0.44, 'greenD', 'bucket', 0, -0.14, 0.06));
+  bucket.add(bx(1.10, 0.42, 0.09, 'green', 'bucket', 0, 0.0, 0.34));
+  bucket.add(bx(0.06, 0.42, 0.34, 'greenD', 'bucket', 0.55, 0.0, 0.16));
+  bucket.add(bx(0.06, 0.42, 0.34, 'greenD', 'bucket', -0.55, 0.0, 0.16));
+  for (var t=0;t<7;t++){
+    bucket.add(bx(0.09, 0.10, 0.16, 'grey', 'bucket', -0.45 + t*0.15, -0.19, 0.30));
+  }
+  bucket.add(bx(0.62, 0.12, 0.03, 'silver', 'bucket', 0, 0.02, 0.39));
+
+  var cab = new THREE.Group(); cab.position.set(0, 1.55, -0.34); model.add(cab);
+  G.cab = cab;
+  cab.add(bx(0.86, 0.72, 0.62, 'green', 'cab', 0, 0, 0));
+  cab.add(bx(0.76, 0.36, 0.10, 'glass', 'cab', 0, 0.10, 0.31));
+  cab.add(bx(0.90, 0.10, 0.66, 'greenD', 'cab', 0, 0.40, 0));
+  cab.add(bx(0.12, 0.24, 0.12, 'grey', 'cab', 0.34, 0.50, -0.14));
+  var roof = new THREE.Group(); roof.position.set(0, 0.42, 0); cab.add(roof);
+  G.cabRoof = roof;
+  roof.add(bx(0.92, 0.08, 0.68, 'greenD', 'cab', 0, 0, 0));
+}
+
+/* ================= ROBOT 4 — tracked excavator ================= */
+function buildDigger(){
+  clearParts();
+
+  /* turntable base */
+  var base = new THREE.Group(); base.position.set(0, 1.00, 0); model.add(base);
+  G.base = base;
+  var ring = cyl(0.44, 0.16, 'purpleD', null, 22); base.add(ring);
+  base.add(bx(0.50, 0.14, 0.60, 'purple', null, 0, 0.14, 0));
+
+  /* upper body: green house + cab */
+  var body = new THREE.Group(); body.position.set(0, 1.34, 0); model.add(body);
+  G.body = body;
+  body.add(bx(0.80, 0.52, 0.94, 'green', 'body', 0, 0.20, -0.16));
+  body.add(bx(0.84, 0.10, 0.98, 'greenD', 'body', 0, 0.48, -0.16));
+  body.add(bx(0.66, 0.44, 0.52, 'green', 'cab', 0, 0.28, 0.44));
+  body.add(bx(0.56, 0.30, 0.05, 'glass', 'cab', 0, 0.30, 0.71));
+  body.add(bx(0.05, 0.30, 0.40, 'glass', 'cab', 0.34, 0.30, 0.44));
+  body.add(bx(0.05, 0.30, 0.40, 'glass', 'cab', -0.34, 0.30, 0.44));
+  body.add(bx(0.70, 0.08, 0.56, 'greenD', 'cab', 0, 0.52, 0.44));
+  body.add(bx(0.10, 0.14, 0.10, 'grey', 'body', 0.30, 0.56, -0.40));
+  body.add(bx(0.34, 0.16, 0.34, 'purpleD', 'body', -0.18, 0.44, -0.10));
+
+  /* boom -> arm -> bucket, hinged at the front of the house */
+  var boom = new THREE.Group(); boom.position.set(0, 1.52, 0.34); model.add(boom);
+  G.boom = boom;
+  boom.add(bx(0.22, 0.22, 0.62, 'green', 'boom', 0, 0, 0.30));
+  boom.add(bx(0.26, 0.26, 0.20, 'purple', 'boom', 0, 0, 0.02));
+  var b2 = new THREE.Group(); b2.position.set(0, 0, 0.60); boom.add(b2); G.boom2 = b2;
+  b2.add(bx(0.20, 0.20, 0.60, 'green', 'boom', 0, 0, 0.28));
+  b2.add(bx(0.10, 0.10, 0.34, 'silver', 'boom', 0, 0.14, 0.22));
+  var arm = new THREE.Group(); arm.position.set(0, 0, 0.58); b2.add(arm); G.arm = arm;
+  arm.add(bx(0.17, 0.17, 0.60, 'green', 'arm', 0, 0, 0.28));
+  arm.add(bx(0.20, 0.20, 0.16, 'purple', 'arm', 0, 0, 0.02));
+  var bk = new THREE.Group(); bk.position.set(0, 0, 0.56); arm.add(bk); G.dbucket = bk;
+  bk.add(bx(0.52, 0.34, 0.14, 'green', 'dbucket', 0, -0.10, 0.06));
+  bk.add(bx(0.52, 0.14, 0.30, 'green', 'dbucket', 0, -0.24, -0.02));
+  bk.add(bx(0.10, 0.30, 0.24, 'greenD', 'dbucket', 0.24, -0.12, -0.02));
+  bk.add(bx(0.10, 0.30, 0.24, 'greenD', 'dbucket', -0.24, -0.12, -0.02));
+  for (var t=0;t<5;t++) bk.add(bx(0.08, 0.10, 0.12, 'grey', 'dbucket', -0.20 + t*0.10, -0.34, 0.08));
+
+  /* two track units: the legs */
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'trkL' : 'trkR';
+    var tr = new THREE.Group(); tr.position.set(0.44*s, 0.62, 0); model.add(tr);
+    G[side] = tr;
+    tr.add(bx(0.30, 0.34, 1.10, 'black', side, 0, 0, 0));
+    tr.add(bx(0.34, 0.10, 1.12, 'blackD', side, 0, -0.15, 0));
+    tr.add(bx(0.34, 0.10, 1.12, 'blackD', side, 0, 0.15, 0));
+    var w1 = cyl(0.15, 0.34, 'grey', side, 14); w1.rotation.z = Math.PI/2; w1.position.set(0, 0, 0.44); tr.add(w1);
+    var w2 = cyl(0.15, 0.34, 'grey', side, 14); w2.rotation.z = Math.PI/2; w2.position.set(0, 0, -0.44); tr.add(w2);
+    tr.add(bx(0.22, 0.20, 0.30, 'purple', side, 0.16*s, 0.10, 0));
+  });
+}
+
+/* ================= ROBOT 5 — road roller ================= */
+function buildRoller(){
+  clearParts();
+
+  var pelvis = new THREE.Group(); pelvis.position.set(0, 1.06, 0); model.add(pelvis);
+  G.pelvis = pelvis;
+  pelvis.add(bx(0.56, 0.30, 0.46, 'purple', null, 0, 0, 0));
+  pelvis.add(bx(0.44, 0.12, 0.40, 'grey', null, 0, -0.16, 0));
+
+  /* legs: green frames, each carrying a white steel drum */
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'legL' : 'legR';
+    var hip = new THREE.Group(); hip.position.set(0.24*s, -0.10, 0); pelvis.add(hip);
+    G[side] = hip;
+    hip.add(bx(0.30, 0.34, 0.36, 'grey', side, 0, -0.16, 0));
+    var leg = new THREE.Group(); leg.position.set(0, -0.30, 0); hip.add(leg);
+    G[side+'Low'] = leg;
+    leg.add(bx(0.38, 0.52, 0.44, 'green', side, 0, -0.24, 0));
+    leg.add(bx(0.40, 0.06, 0.46, 'greenD', side, 0, -0.50, 0));
+    leg.add(bx(0.26, 0.10, 0.10, 'greenD', side, 0, -0.06, 0));
+  });
+
+  /* the two steel drums: legs in robot form, front/rear wheels in roller form */
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'drumL' : 'drumR';
+    var dm = new THREE.Group(); dm.position.set(0.26*s, 0.62, 0.02); model.add(dm);
+    G[side] = dm;
+    var dr = cyl(0.30, 0.30, 'silver', side, 28); dr.rotation.z = Math.PI/2; dm.add(dr);
+    var dc = cyl(0.12, 0.34, 'grey', side, 16); dc.rotation.z = Math.PI/2; dm.add(dc);
+    dm.add(bx(0.34, 0.09, 0.12, 'greenD', side, 0, 0.27, 0));
+    dm.add(bx(0.34, 0.09, 0.12, 'greenD', side, 0, -0.27, 0));
+  });
+
+  /* torso */
+  var torso = new THREE.Group(); torso.position.set(0, 1.58, 0); model.add(torso);
+  G.torso = torso;
+  torso.add(bx(0.82, 0.70, 0.50, 'green', null, 0, 0, 0));
+  torso.add(bx(0.88, 0.12, 0.54, 'greenD', null, 0, 0.32, 0));
+  var chest = new THREE.Group(); chest.position.set(0, 0.05, 0.26); torso.add(chest);
+  G.chestPlate = chest;
+  chest.add(bx(0.56, 0.42, 0.06, 'silver', 'chest', 0, 0, 0));
+  chest.add(bx(0.10, 0.44, 0.05, 'greenD', 'chest', 0.30, 0, 0.01));
+  chest.add(bx(0.10, 0.44, 0.05, 'greenD', 'chest', -0.30, 0, 0.01));
+  var head = new THREE.Group(); head.position.set(0, 0.48, 0.0); torso.add(head);
+  G.head = head;
+  head.add(bx(0.30, 0.26, 0.30, 'green', null, 0, 0, 0));
+  head.add(bx(0.24, 0.09, 0.03, 'amber', null, 0, 0.02, 0.16));
+
+  /* arms */
+  [-1,1].forEach(function(s){
+    var side = s < 0 ? 'armL' : 'armR';
+    var sh = new THREE.Group(); sh.position.set(0.52*s, 0.22, 0); torso.add(sh);
+    G[side] = sh;
+    sh.add(bx(0.28, 0.34, 0.40, 'green', side, 0, -0.04, 0));
+    sh.add(bx(0.06, 0.26, 0.30, 'greenD', side, 0.16*s, 0.02, 0));
+    var upper = new THREE.Group(); upper.position.set(0.02*s, -0.24, 0); sh.add(upper);
+    G[side+'Upper'] = upper;
+    upper.add(bx(0.22, 0.34, 0.26, 'grey', side, 0, -0.15, 0));
+    var fore = new THREE.Group(); fore.position.set(0, -0.34, 0); upper.add(fore);
+    G[s<0?'foreL':'foreR'] = fore;
+    fore.add(bx(0.24, 0.34, 0.28, 'green', s<0?'foreL':'foreR', 0, -0.17, 0));
+    fore.add(bx(0.20, 0.14, 0.24, 'grey', s<0?'foreL':'foreR', 0, -0.40, 0.01));
+  });
+
+  /* glass cab, folded flat against the back */
+  var cab = new THREE.Group(); cab.position.set(0, 1.30, -0.34); model.add(cab);
+  G.cab = cab;
+  cab.add(bx(0.78, 0.66, 0.58, 'green', 'cab', 0, 0, 0));
+  cab.add(bx(0.66, 0.44, 0.06, 'glass', 'cab', 0, 0.04, 0.30));
+  cab.add(bx(0.06, 0.44, 0.44, 'glass', 'cab', 0.38, 0.04, 0));
+  cab.add(bx(0.06, 0.44, 0.44, 'glass', 'cab', -0.38, 0.04, 0));
+  cab.add(bx(0.82, 0.08, 0.62, 'greenD', 'cab', 0, 0.37, 0));
+  cab.add(bx(0.10, 0.16, 0.10, 'grey', 'cab', 0.32, 0.48, -0.16));
+
+  /* rear frame that closes the machine */
+  var rear = new THREE.Group(); rear.position.set(0, 1.10, -0.30); model.add(rear);
+  G.rear = rear;
+  rear.add(bx(0.70, 0.34, 0.34, 'green', 'rear', 0, 0, 0));
+  rear.add(bx(0.72, 0.08, 0.36, 'greenD', 'rear', 0, 0.18, 0));
 }
 
 /* ---------------- pose system ---------------- */
 var P = {legFold:0, legTuck:0, legClose:0, foot:0, armUp:0, armOut:0, fore:0, armDown:0,
          panelOpen:0, panelIn:0, chest:0, back:0, bed:0, cabOut:0, cabRot:0, head:0};
+function applyPose(p){ if (cur && cur.apply) cur.apply(p); else applyDump(p); }
 
-function applyPose(p){
+function applyDump(p){
   /* legs */
   var la = p.legFold * 0.62 + p.legTuck * 1.05;
   G.legL.rotation.x = la; G.legR.rotation.x = la;
@@ -415,36 +736,59 @@ function applyPose(p){
 }
 
 /* ---------------- steps ---------------- */
-var STEPS = null;
-function buildSteps(){ return [
-  { n:1, name:'القاعدة', hint:'اسحب الرجلين لورا من الوسط.', grp:['legL','legR'],
-    to:{legFold:1}, anchor:[G.legL, [0,-0.9,0.3]] },
-  { n:2, name:'العجل الخلفي', hint:'لف الدراعات لفوق من عند الكتف.', grp:['armL','armR'],
-    to:{armUp:0.48}, anchor:[G.armL, [0,-0.9,0]] },
-  { n:3, name:'الكتفين والضهر', hint:'كمّل لف الدراعات لفوق، وافتح ألواح الضهر.', grp:['armL','armR','panelL','panelR'],
-    to:{armUp:1, panelOpen:1}, anchor:[G.armR, [0,-0.9,0]] },
-  { n:4, name:'الساعدين', hint:'لف الساعد لفوق عند الكوع.', grp:['foreL','foreR'],
-    to:{fore:1}, anchor:[G.foreR, [0,-0.55,0]] },
-  { n:5, name:'الدراعات', hint:'نزّل الدراعات على الجنب.', grp:['armL','armR'],
-    to:{armDown:1}, anchor:[G.armR, [0,-0.9,0]] },
-  { n:6, name:'الصدر والضهر', hint:'زحلق لوح الصدر ولوح الضهر على النص.', grp:['chestL','chestR','backL','backR'],
-    to:{chest:1, back:1}, anchor:[G.chestR, [0,0,0.06]] },
-  { n:7, name:'ألواح الحماية', hint:'دخّل ألواح الحماية جوه ضهر العربية.', grp:['panelL','panelR'],
-    to:{panelIn:1, panelOpen:0}, anchor:[G.panelR, [0.3,-0.5,0]] },
-  { n:8, name:'الرجلين', hint:'ضم الرجلين لبعض، واطبق القدم لتحت.', grp:['legL','legR','footL','footR'],
-    to:{legClose:1, foot:1, legTuck:1}, anchor:[G.footR, [0,-0.1,0.3]] },
-  { n:9, name:'الصندوق القلاب', hint:'لف الصندوق فوق الرجلين.', grp:['bed'],
-    to:{bed:1}, anchor:[G.bedInner, [0,0.3,-1.4]] },
-  { n:10, name:'مقدمة الكابينة', hint:'افتح مقدمة الكابينة لبره.', grp:['cabFront'],
-    to:{cabOut:1}, anchor:[G.cabFront, [0,-0.25,0.05]] },
-  { n:11, name:'الكابينة', hint:'لف الكابينة ونزّلها على الشاسيه.', grp:['cab'],
-    to:{cabRot:1, head:1}, anchor:[G.cab, [0.45,0.3,0.3]] },
-  { n:12, name:'العربية جاهزة', hint:'خلصت الـ12 خطوة. مبروك! 🚛', grp:[],
-    to:{}, anchor:[G.bed, [0,0.4,0]] }
+var STEPS = null, cur = null, ROBOTS = [], N = 12;
+function dumpSteps(){ return [
+  { n:1, name:'القاعدة', hint:'اسحب الرجلين لورا من الوسط.',
+    revName:'ارجع الرجلين', revHint:'رجّع الرجلين تحت الجسم تاني.',
+    grp:['legL','legR'], to:{legFold:1}, anchor:[G.legL, [0,-0.9,0.3]] },
+  { n:2, name:'العجل الخلفي', hint:'لف الدراعات لفوق من عند الكتف.',
+    revName:'نزّل الدراعات', revHint:'كمّل تنزيل الدراعات لتحت.',
+    grp:['armL','armR'], to:{armUp:0.48}, anchor:[G.armL, [0,-0.9,0]] },
+  { n:3, name:'الكتفين والضهر', hint:'كمّل لف الدراعات لفوق، وافتح ألواح الضهر.',
+    revName:'نزّل الدراعات لتحت', revHint:'نزّل الدراعات واطبق ألواح الضهر.',
+    grp:['armL','armR','panelL','panelR'], to:{armUp:1, panelOpen:1}, anchor:[G.armR, [0,-0.9,0]] },
+  { n:4, name:'الساعدين', hint:'لف الساعد لفوق عند الكوع.',
+    revName:'افرد الساعدين', revHint:'افرد الساعد لتحت تاني.',
+    grp:['foreL','foreR'], to:{fore:1}, anchor:[G.foreR, [0,-0.55,0]] },
+  { n:5, name:'الدراعات', hint:'نزّل الدراعات على الجنب.',
+    revName:'طلّع الدراعات', revHint:'ارفع الدراعات من على جنب العربية.',
+    grp:['armL','armR'], to:{armDown:1}, anchor:[G.armR, [0,-0.9,0]] },
+  { n:6, name:'الصدر والضهر', hint:'زحلق لوح الصدر ولوح الضهر على النص.',
+    revName:'افتح لوح الصدر والضهر', revHint:'زحلق اللوحين لبره تاني.',
+    grp:['chestL','chestR','backL','backR'], to:{chest:1, back:1}, anchor:[G.chestR, [0,0,0.06]] },
+  { n:7, name:'ألواح الحماية', hint:'دخّل ألواح الحماية جوه ضهر العربية.',
+    revName:'طلّع ألواح الحماية', revHint:'اسحب ألواح الحماية لبره من جنب الصندوق.',
+    grp:['panelL','panelR'], to:{panelIn:1, panelOpen:0}, anchor:[G.panelR, [0.3,-0.5,0]] },
+  { n:8, name:'الرجلين', hint:'ضم الرجلين لبعض، واطبق القدم لتحت.',
+    revName:'افتح الرجلين', revHint:'فرّق الرجلين وفرد القدم.',
+    grp:['legL','legR','footL','footR'], to:{legClose:1, foot:1, legTuck:1}, anchor:[G.footR, [0,-0.1,0.3]] },
+  { n:9, name:'الصندوق القلاب', hint:'لف الصندوق فوق الرجلين.',
+    revName:'ارفع الصندوق', revHint:'لف الصندوق لفوق من على الرجلين.',
+    grp:['bed'], to:{bed:1}, anchor:[G.bedInner, [0,0.3,-1.4]] },
+  { n:10, name:'مقدمة الكابينة', hint:'افتح مقدمة الكابينة لبره.',
+    revName:'اطبق مقدمة الكابينة', revHint:'رجّع مقدمة الكابينة جوه تاني.',
+    grp:['cabFront'], to:{cabOut:1}, anchor:[G.cabFront, [0,-0.25,0.05]] },
+  { n:11, name:'الكابينة', hint:'لف الكابينة ونزّلها على الشاسيه.',
+    revName:'افتح الكابينة', revHint:'اسحب الكابينة لفوق من على الشاسيه.',
+    grp:['cab'], to:{cabRot:1, head:1}, anchor:[G.cab, [0.45,0.3,0.3]] },
+  { n:12, name:'العربية جاهزة', hint:'خلصت الـ12 خطوة. مبروك! 🚛',
+    revName:'الروبوت رجع', revHint:'الروبوت واقف تاني! 🤖',
+    grp:[], to:{}, anchor:[G.bed, [0,0.4,0]] }
 ]; }
 
+/* canonical pose after n forward steps */
+function poseAfter(n){
+  var o = {};
+  for (var k in P) o[k] = 0;
+  for (var i=0;i<n;i++){
+    var to = STEPS[i].to;
+    for (var kk in to) o[kk] = to[kk];
+  }
+  return o;
+}
+
 /* ---------------- state ---------------- */
-var state = { step:0, t:0, locked:false, done:false, playing:false, dirty:true };
+var state = { step:0, t:0, locked:false, done:false, playing:false, dirty:true, mode:'fwd' };
 var stepFrom = null, activeGroups = [], arrowOn = false;
 var drag = {mode:null, id:null, last:null, dir:{x:1,y:0}, pxFull:240, accum:0, startT:0, axisless:false};
 var cam = {theta:0.62, phi:1.16, r:6.4, rWant:6.4, target:null, tY:1.15};
@@ -492,9 +836,8 @@ function toScreen(v){
   return { x:(p.x*0.5+0.5)*window.innerWidth, y:(-p.y*0.5+0.5)*window.innerHeight };
 }
 function poseAt(st, t){
-  var o = {}, f = st.from || P;
-  for (var k in P) o[k] = P[k];
-  for (var k2 in st.to){ o[k2] = lerp(f[k2] === undefined ? P[k2] : f[k2], st.to[k2], t); }
+  var o = {}, f = st.from || P, g = st.curTo || P;
+  for (var k in P) o[k] = lerp(f[k] || 0, (g[k] === undefined ? f[k] : g[k]) || 0, t);
   return o;
 }
 function probe(st, t){
@@ -532,16 +875,27 @@ function computeDragAxis(){
 /* ---------------- HUD ---------------- */
 function buildBar(){
   var bar = el('bar'); bar.innerHTML = '';
-  for (var i=0;i<12;i++){ bar.appendChild(document.createElement('i')); }
+  for (var i=0;i<N;i++){ bar.appendChild(document.createElement('i')); }
 }
 function updateHUD(){
   var st = STEPS[state.step];
-  el('stepChip').textContent = state.done ? 'خلصت ✓ 12 من 12' : ('خطوة ' + Math.min(12, state.step+1) + ' من 12');
-  el('stepName').innerHTML = state.done ? '<span>العربية جاهزة!</span>' : ('<span>' + (state.step+1) + '.</span> ' + st.name);
-  el('hint').textContent = st.hint;
+  var rev = state.mode === 'rev';
+  if (state.done){
+    el('stepChip').textContent = rev ? 'رجعت روبوت ✓' : 'خلصت ✓ ' + N + ' من ' + N;
+  } else if (rev){
+    el('stepChip').textContent = 'رجوع · ' + (st.n) + ' من ' + N;
+  } else {
+    el('stepChip').textContent = 'خطوة ' + Math.min(N, state.step+1) + ' من ' + N;
+  }
+  if (!state.done){
+    el('stepName').innerHTML = '<span>' + st.n + '.</span> ' + (rev ? st.revName : st.name);
+    el('hint').textContent = rev ? st.revHint : st.hint;
+  }
   var segs = el('bar').children;
   for (var i=0;i<segs.length;i++){
-    segs[i].className = (i < state.step) ? 'done' : (i === state.step ? 'now' : '');
+    if (state.done){ segs[i].className = rev ? '' : 'done'; }
+    else if (rev){ segs[i].className = (i > state.step) ? 'done' : (i === state.step ? 'now' : ''); }
+    else { segs[i].className = (i < state.step) ? 'done' : (i === state.step ? 'now' : ''); }
   }
 }
 
@@ -616,11 +970,24 @@ function buzz(ms){ if (navigator.vibrate) { try{ navigator.vibrate(ms); }catch(e
 
 /* ---------------- step flow ---------------- */
 function startStep(i){
-  state.step = i; state.t = 0; state.locked = false;
   var st = STEPS[i];
   if (!st) return;
-  stepFrom = {}; for (var k in P) stepFrom[k] = P[k];
-  st.from = stepFrom;
+  state.step = i; state.t = 0; state.locked = false; state.mode = 'fwd';
+  st.from = poseAfter(i);
+  st.curTo = poseAfter(i + 1);
+  for (var k in P) P[k] = st.from[k];
+  enterStep(st);
+}
+function startStepRev(i){
+  var st = STEPS[i];
+  if (!st) return;
+  state.step = i; state.t = 0; state.locked = false; state.mode = 'rev';
+  st.from = poseAfter(i + 1);
+  st.curTo = poseAfter(i);
+  for (var k in P) P[k] = st.from[k];
+  enterStep(st);
+}
+function enterStep(st){
   activeGroups = [];
   for (var g=0; g<st.grp.length; g++){
     if (G[st.grp[g]]) activeGroups.push(G[st.grp[g]]);
@@ -649,11 +1016,16 @@ function completeStep(){
     setStepT(lerp(t0, t1, e));
     if (k < 1) requestAnimationFrame(anim);
     else {
-      for (var key in st.to) P[key] = st.to[key];
+      for (var key in P) P[key] = st.curTo[key];
       setHighlight(false);
       el('arrow').classList.remove('on');
-      if (state.step >= 11) finish();
-      else setTimeout(function(){ startStep(state.step + 1); }, 300);
+      if (state.mode === 'rev'){
+        if (state.step > 0) setTimeout(function(){ startStepRev(state.step - 1); }, 300);
+        else finishRev();
+      } else {
+        if (state.step >= N-1) finish();
+        else setTimeout(function(){ startStep(state.step + 1); }, 300);
+      }
     }
   }
   anim();
@@ -664,11 +1036,45 @@ function finish(){
   fitCamera();
   sndWin(); buzz([40,60,40]);
   el('stepName').innerHTML = '<span>🎉</span> العربية جاهزة!';
-  el('hint').textContent = 'خلصت الـ12 خطوة كلها بإيدك. تحفة!';
+  el('hint').textContent = 'خلصت الـ' + N + ' خطوة كلها بإيدك. تحفة!';
   el('btnHint').style.display = 'none';
-  el('btnAgain2').style.display = 'flex';
-  el('btnReset').style.display = 'none';
+  el('btnRev').style.display = 'flex';
+  el('btnFwd').style.display = 'none';
+  el('btnReset').style.display = 'flex';
   confetti();
+  markDone(cur.id);
+  renderCards();
+}
+function finishRev(){
+  state.done = true;
+  updateHUD(); setHighlight(false);
+  fitCamera();
+  sndWin(); buzz([40,60,40]);
+  el('stepName').innerHTML = '<span>🤖</span> الروبوت رجع!';
+  el('hint').textContent = 'رجّعت العربية روبوت تاني، خطوة بخطوة. جامد!';
+  el('btnHint').style.display = 'none';
+  el('btnRev').style.display = 'none';
+  el('btnFwd').style.display = 'flex';
+  el('btnReset').style.display = 'flex';
+  confetti();
+}
+function startForward(){
+  state.done = false;
+  el('btnHint').style.display = 'flex';
+  el('btnRev').style.display = 'none';
+  el('btnFwd').style.display = 'none';
+  el('btnReset').style.display = 'flex';
+  el('confetti').innerHTML = '';
+  startStep(0);
+}
+function startReverse(){
+  state.done = false;
+  el('btnHint').style.display = 'flex';
+  el('btnRev').style.display = 'none';
+  el('btnFwd').style.display = 'none';
+  el('btnReset').style.display = 'flex';
+  el('confetti').innerHTML = '';
+  startStepRev(N-1);
 }
 function confetti(){
   var wrap = el('confetti'); wrap.innerHTML = '';
@@ -686,14 +1092,74 @@ function confetti(){
   }
   setTimeout(function(){ wrap.innerHTML = ''; }, 4200);
 }
-function resetAll(){
-  for (var k in P) P[k] = 0;
-  state.done = false; state.locked = false;
-  el('btnHint').style.display = 'flex';
-  el('btnAgain2').style.display = 'none';
-  el('btnReset').style.display = 'flex';
+function resetAll(){ startForward(); }
+
+/* ---------------- home screen ---------------- */
+function showHome(){
+  state.playing = false;
+  el('home').classList.remove('hide');
+  renderCards();
+  if (cur) loadRobot(cur.id);
+}
+function hideHome(){
+  el('home').classList.add('hide');
+  state.playing = true;
+  audio();
+}
+function robotDone(id){
+  try { return localStorage.getItem('toy_done_' + id) === '1'; } catch(e){ return false; }
+}
+function markDone(id){ try { localStorage.setItem('toy_done_' + id, '1'); } catch(e){} }
+function renderCards(){
+  var wrap = el('cards'); if (!wrap) return;
+  wrap.innerHTML = '';
+  ROBOTS.forEach(function(r, i){
+    var c = document.createElement('button');
+    c.className = 'card' + (robotDone(r.id) ? ' done' : '');
+    c.innerHTML = '<span class="cico" style="background:' + r.tint + '">' + r.icon + '</span>' +
+                  '<span class="ctxt"><b>' + r.name + '</b><i>' + r.sub + '</i></span>' +
+                  '<span class="cgo">' + (robotDone(r.id) ? '✓' : '›') + '</span>';
+    c.addEventListener('click', function(){
+      hideHome();
+      loadRobot(r.id);
+      startForward();
+    });
+    wrap.appendChild(c);
+  });
+  for (var k = ROBOTS.length; k < 5; k++){
+    var d = document.createElement('div');
+    d.className = 'card soon';
+    d.innerHTML = '<span class="cico">؟</span><span class="ctxt"><b>روبوت جديد</b><i>قريبًا</i></span>';
+    wrap.appendChild(d);
+  }
+}
+function loadRobot(id){
+  var r = ROBOTS[0];
+  for (var i=0;i<ROBOTS.length;i++) if (ROBOTS[i].id === id) r = ROBOTS[i];
+  cur = r; N = r.n;
+  while (model.children.length) model.remove(model.children[0]);
+  model.position.set(0,0,0); model.rotation.set(0,0,0);
+  root.position.set(0,0,0);
+  r.build();
+  P = {};
+  for (var k in r.zero) P[k] = r.zero[k];
+  STEPS = r.steps();
+  state.step = 0; state.t = 0; state.done = false; state.locked = false;
+  state.mode = 'fwd'; state.dirty = true;
   el('confetti').innerHTML = '';
-  startStep(0);
+  el('btnHint').style.display = 'flex';
+  el('btnRev').style.display = 'none';
+  el('btnFwd').style.display = 'none';
+  el('btnReset').style.display = 'flex';
+  el('stepName').innerHTML = r.name;
+  el('hint').textContent = 'اسحب كل قطعة في اتجاه السهم.';
+  el('stepChip').textContent = 'خطوة 1 من ' + N;
+  applyPose(P); model.updateMatrixWorld(true);
+  cam.theta = 0.62; cam.phi = 1.16;
+  fitCamera(); cam.r = cam.rWant;
+  setHighlight(false);
+  buildBar();
+  updateHUD();
 }
 
 /* ---------------- input ---------------- */
@@ -774,6 +1240,305 @@ function onUp(e){
   if (drag.mode === 'orbit') drag.mode = null;
 }
 
+
+/* ============================================================
+   ROBOT 2 — cement mixer (13 steps)
+   ============================================================ */
+var MIX_ZERO = {drum:0, armUp:0, armDown:0, fore:0, legFold:0, legClose:0, foot:0,
+                legTuck:0, cabOut:0, cabTurn:0, cabRot:0, head:0};
+function applyMixer(p){
+  var la = p.legFold * 0.62 + p.legTuck * 1.05;
+  G.legL.rotation.x = la; G.legR.rotation.x = la;
+  var hx = lerp(0.235, 0.055, p.legClose);
+  G.legL.position.x = -hx; G.legR.position.x = hx;
+  G.footL.rotation.x = G.footR.rotation.x = -p.foot * 1.5;
+  var a = p.armUp * 3.05 - p.armDown * 1.53;
+  [-1,1].forEach(function(s){
+    var sh = (s<0) ? G.armL : G.armR;
+    sh.rotation.x = a;
+    sh.rotation.z = (0.34 * p.armUp - 0.34 * p.armDown) * s;
+    sh.position.y = 0.24 - 0.82 * p.armDown;
+    sh.position.z = -0.02 - 0.33 * p.armDown;
+    sh.position.x = (0.52 - 0.12 * p.armDown) * s;
+    var up = (s<0) ? G.armLUpper : G.armRUpper;
+    up.rotation.x = 0.12 * p.armDown;
+    var fo = (s<0) ? G.foreL : G.foreR;
+    fo.rotation.x = -1.62 * p.fore * (1 - p.armDown) + 0.05 * p.armDown;
+  });
+  G.head.position.set(0, 0.50 - 0.38 * p.head, 0.02 - 0.10 * p.head);
+  G.drum.rotation.x = lerp(1.30, 0, p.drum);
+  G.drum.position.set(0, lerp(1.74, 1.60, p.drum), lerp(-0.34, -0.26, p.drum));
+  G.cab.position.set(0, lerp(0.95, 1.52, p.cabRot), lerp(0.34, 0.64, p.cabRot));
+  G.cab.rotation.x = lerp(1.45, 0, p.cabRot);
+  G.cabFront.rotation.x = -1.55 * p.cabOut + 1.55 * p.cabRot * p.cabOut;
+  G.cabFront.rotation.y = Math.PI * p.cabTurn * p.cabOut;
+}
+function mixerSteps(){ return [
+  { n:1, name:'الحلة', hint:'اسحب الحلة من على ضهر الروبوت لفوق.',
+    revName:'رجّع الحلة', revHint:'لف الحلة لفوق على الضهر تاني.',
+    grp:['drum'], to:{drum:0.45}, anchor:[G.drum, [0,0.2,-0.95]] },
+  { n:2, name:'تثبيت الحلة', hint:'كمّل لف الحلة لحد ما تقعد على الشاسيه.',
+    revName:'طلّع الحلة', revHint:'اسحب الحلة لفوق من على الشاسيه.',
+    grp:['drum'], to:{drum:1}, anchor:[G.drum, [0,0.2,-0.95]] },
+  { n:3, name:'عجل الضهر', hint:'لف الدراعات بالعجل لفوق من عند الكتف.',
+    revName:'نزّل عجل الضهر', revHint:'نزّل الدراعات تاني.',
+    grp:['armL','armR'], to:{armUp:0.55}, anchor:[G.armL, [0,-0.9,0]] },
+  { n:4, name:'تثبيت العجل', hint:'كمّل لف الدراعات لحد ما العجل يقعد.',
+    revName:'طلّع العجل', revHint:'ارفع الدراعات لفوق تاني.',
+    grp:['armL','armR'], to:{armUp:1}, anchor:[G.armR, [0,-0.9,0]] },
+  { n:5, name:'الكتفين والدراعات', hint:'نزّل الكتفين والدراعات على جنب العربية.',
+    revName:'طلّع الكتفين', revHint:'ارفع الكتفين والدراعات تاني.',
+    grp:['armL','armR','foreL','foreR'], to:{armDown:1, fore:1}, anchor:[G.armR, [0,-0.9,0]] },
+  { n:6, name:'الشاسيه', hint:'اطبق الشاسيه من قدام العربية.',
+    revName:'افتح الشاسيه', revHint:'افرد الرجلين من تاني.',
+    grp:['legL','legR'], to:{legFold:1}, anchor:[G.legL, [0,-0.9,0.3]] },
+  { n:7, name:'الرجلين', hint:'ضم الرجلين لبعض.',
+    revName:'فرّق الرجلين', revHint:'فرّق الرجلين تاني.',
+    grp:['legL','legR'], to:{legClose:1}, anchor:[G.footR, [0,-0.1,0.3]] },
+  { n:8, name:'عجل الرجلين', hint:'دخّل العجل جوه الرجلين.',
+    revName:'طلّع العجل', revHint:'طلّع العجل من الرجلين تاني.',
+    grp:['legL','legR','footL','footR'], to:{foot:1, legTuck:1}, anchor:[G.footR, [0,-0.1,0.3]] },
+  { n:9, name:'مقدمة الكابينة', hint:'افتح مقدمة الكابينة الكبيرة لبره.',
+    revName:'اطبق مقدمة الكابينة', revHint:'رجّع مقدمة الكابينة جوه.',
+    grp:['cabFront'], to:{cabOut:1}, anchor:[G.cabFront, [0,-0.25,0.05]] },
+  { n:10, name:'لف المقدمة', hint:'لف مقدمة الكابينة نص لفة.',
+    revName:'فكّ نص اللفة', revHint:'لف المقدمة رجوع نص لفة.',
+    grp:['cabFront'], to:{cabTurn:0.5}, anchor:[G.cabFront, [0.4,-0.1,0.1]] },
+  { n:11, name:'كمّل اللفة', hint:'كمّل لف المقدمة لحد الآخر.',
+    revName:'فكّ اللفة', revHint:'لف المقدمة رجوع.',
+    grp:['cabFront'], to:{cabTurn:1}, anchor:[G.cabFront, [0.4,-0.1,0.1]] },
+  { n:12, name:'الكابينة', hint:'لف الكابينة ونزّلها على الشاسيه.',
+    revName:'افتح الكابينة', revHint:'ارفع الكابينة من على الشاسيه.',
+    grp:['cab'], to:{cabRot:1, head:1}, anchor:[G.cab, [0.45,0.3,0.3]] },
+  { n:13, name:'عربية الخلاطة جاهزة', hint:'خلصت الـ13 خطوة! 🚛',
+    revName:'الروبوت رجع', revHint:'الروبوت واقف تاني! 🤖',
+    grp:[], to:{}, anchor:[G.drum, [0,0.4,0]] }
+]; }
+
+/* ============================================================
+   ROBOT 3 — wheel loader (12 steps)
+   ============================================================ */
+var LOAD_ZERO = {bucket:0, armOut:0, wheelIn:0, bucketTurn:0, cabFold:0, cabRoof:0,
+                 cabRot:0, waist:0, legFold:0, legClose:0, foot:0, legTuck:0};
+function applyLoader(p){
+  var la = p.waist * 0.55 + p.legFold * 0.62 + p.legTuck * 1.05;
+  G.legL.rotation.x = la; G.legR.rotation.x = la;
+  var hx = lerp(0.30, 0.06, p.legClose);
+  G.legL.position.x = -hx; G.legR.position.x = hx;
+  G.footL.rotation.x = G.footR.rotation.x = -p.foot * 1.5;
+  [-1,1].forEach(function(s){
+    var sh = (s<0) ? G.armL : G.armR;
+    sh.rotation.x = -0.45 * p.armOut + 1.30 * p.waist;
+    sh.rotation.z = (0.60 * p.armOut) * s * (1 - p.waist);
+    sh.position.x = (0.56 - 0.10 * p.wheelIn) * s;
+    sh.position.y = 0.20 - 0.30 * p.waist;
+    sh.position.z = -0.02 + 0.46 * p.waist;
+    var up = (s<0) ? G.armLUpper : G.armRUpper;
+    up.rotation.x = 0.30 * p.waist;
+    var fo = (s<0) ? G.foreL : G.foreR;
+    fo.rotation.x = 0.40 * p.waist;
+  });
+  G.mast.rotation.x = lerp(-1.86, 0.60, p.bucket);
+  G.mast.position.set(0, lerp(1.86, 1.52, p.bucket), lerp(0.18, 0.30, p.bucket));
+  G.bucket.rotation.y = Math.PI * p.bucketTurn;
+  G.bucket.rotation.x = -0.52 * p.bucket;
+  G.cab.rotation.x = lerp(-1.45, 0, 0.55 * p.cabFold + 0.45 * p.cabRot);
+  G.cab.position.set(0, lerp(1.42, 1.86, p.cabRot), lerp(-0.30, 0.06, p.cabRot));
+  G.cabRoof.rotation.x = lerp(-1.45, 0, p.cabRoof);
+  G.cabRoof.position.y = lerp(0.16, 0.42, p.cabRoof);
+}
+function loaderSteps(){ return [
+  { n:1, name:'الجرافة', hint:'لف الجرافة لفوق فوق الراس.',
+    revName:'نزّل الجرافة', revHint:'رجّع الجرافة لفوق الراس.',
+    grp:['bucket','mast'], to:{bucket:0.4}, anchor:[G.bucket, [0,-0.1,0.2]] },
+  { n:2, name:'ذراع الجرافة', hint:'طلّع الجرافة على الذراع.',
+    revName:'نزّل ذراع الجرافة', revHint:'رجّع الجرافة على الذراع.',
+    grp:['bucket','mast'], to:{bucket:0.72}, anchor:[G.bucket, [0,-0.1,0.2]] },
+  { n:3, name:'تثبيت الذراع', hint:'كمّل تنزيل لحد ما الذراع يستقيم.',
+    revName:'ارفع الذراع', revHint:'ارفع الجرافة تاني.',
+    grp:['bucket','mast'], to:{bucket:1}, anchor:[G.bucket, [0,-0.1,0.2]] },
+  { n:4, name:'دراعات الكتف', hint:'لف دراعات الكتف لبره.',
+    revName:'لمّ دراعات الكتف', revHint:'رجّع الدراعات جوه.',
+    grp:['armL','armR'], to:{armOut:1}, anchor:[G.armR, [0,-0.9,0]] },
+  { n:5, name:'لف الجرافة', hint:'لف الجرافة فوق الراس للناحية التانية.',
+    revName:'فكّ لف الجرافة', revHint:'لف الجرافة رجوع.',
+    grp:['bucket'], to:{bucketTurn:1}, anchor:[G.bucket, [0.3,-0.1,0.2]] },
+  { n:6, name:'العجل الأمامي', hint:'زحلق العجل الأمامي ناحية الكابينة.',
+    revName:'رجّع العجل الأمامي', revHint:'زحلق العجل لبره تاني.',
+    grp:['armL','armR'], to:{wheelIn:1}, anchor:[G.armL, [0,0,0]] },
+  { n:7, name:'كابينة القيادة', hint:'اطبق كابينة القيادة على الضهر.',
+    revName:'افتح كابينة القيادة', revHint:'افتح الكابينة تاني.',
+    grp:['cab'], to:{cabFold:1}, anchor:[G.cab, [0,0.3,-0.3]] },
+  { n:8, name:'سقف الكابينة', hint:'نزّل السقف والشكمان على الكابينة.',
+    revName:'ارفع السقف', revHint:'ارفع السقف والشكمان تاني.',
+    grp:['cab'], to:{cabRoof:1}, anchor:[G.cabRoof, [0,0,0]] },
+  { n:9, name:'الكابينة على الجسم', hint:'لف الكابينة على جسم العربية.',
+    revName:'ارفع الكابينة', revHint:'ارفع الكابينة من على الجسم.',
+    grp:['cab'], to:{cabRot:1}, anchor:[G.cab, [0.45,0.2,0.3]] },
+  { n:10, name:'وسط الجسم', hint:'اطبق وسط الجسم على الرجلين.',
+    revName:'افرد الجسم', revHint:'افرد الجسم تاني.',
+    grp:['legL','legR'], to:{waist:1}, anchor:[G.legL, [0,-0.9,0.3]] },
+  { n:11, name:'الرجلين والعجل', hint:'لف الرجلين ودخّل العجل جوه.',
+    revName:'طلّع الرجلين', revHint:'طلّع الرجلين والعجل تاني.',
+    grp:['legL','legR','footL','footR'], to:{legFold:1, legClose:1, legTuck:1, foot:1}, anchor:[G.footR, [0,-0.1,0.3]] },
+  { n:12, name:'اللودر جاهز', hint:'خلصت الـ12 خطوة! 🚜',
+    revName:'الروبوت رجع', revHint:'الروبوت واقف تاني! 🤖',
+    grp:[], to:{}, anchor:[G.bucket, [0,0.3,0]] }
+]; }
+
+/* ============================================================
+   ROBOT 4 — tracked excavator (10 steps)
+   ============================================================ */
+var DIG_ZERO = {bodyUp:0, boom:0, arm:0, work:0, trackUp:0, trackDown:0,
+                trackClose:0, trackLock:0, bucket:0};
+function applyDigger(p){
+  var lift = 1.16 + 0.30 * p.bodyUp - 1.06 * p.work;
+  G.body.position.y = lift;
+  G.base.position.y = lift - 0.04;
+  G.boom.position.y = lift + 0.18;
+  G.boom.rotation.x = lerp(-2.05, -0.30, p.boom) + 0.42 * p.work;
+  G.boom2.rotation.x = 0.55 * p.boom - 0.15 * p.work;
+  G.arm.rotation.x = lerp(-0.10, -0.30, p.arm) + 1.15 * p.work;
+  G.dbucket.rotation.x = -0.35 + 0.55 * p.work + 0.35 * p.bucket;
+  var zr = 1.5708 * (1 - 0.42 * p.trackUp) * (1 - p.trackDown);
+  [-1,1].forEach(function(s){
+    var tr = (s<0) ? G.trkL : G.trkR;
+    tr.rotation.z = zr * s;
+    tr.position.x = lerp(0.62, 0.34, p.trackClose) * s;
+    tr.position.y = lerp(0.58, 0.22, p.trackDown) - 0.03 * p.trackClose;
+    tr.position.z = lerp(0.02, 0, p.trackClose);
+  });
+}
+function diggerSteps(){ return [
+  { n:1, name:'الجسم', hint:'افتح الجسم العلوي والدراع.',
+    revName:'اطبق الجسم', revHint:'اطبق الجسم العلوي تاني.',
+    grp:['body'], to:{bodyUp:1}, anchor:[G.body, [0.4,0.2,0]] },
+  { n:2, name:'البوم', hint:'طلّع البوم من على ضهر الجسم.',
+    revName:'نزّل البوم', revHint:'رجّع البوم على الضهر.',
+    grp:['boom'], to:{boom:0.35}, anchor:[G.boom2, [0,0,0.5]] },
+  { n:3, name:'كمّل البوم', hint:'كمّل فرد البوم لفوق.',
+    revName:'اطبق البوم', revHint:'اطبق البوم تاني.',
+    grp:['boom'], to:{boom:0.68}, anchor:[G.boom2, [0,0,0.5]] },
+  { n:4, name:'الدراع', hint:'طلّع البوم خالص وافرد الدراع.',
+    revName:'اطبق الدراع', revHint:'اطبق الدراع تاني.',
+    grp:['boom','arm'], to:{boom:1, arm:0.45}, anchor:[G.arm, [0,0,0.4]] },
+  { n:5, name:'البوم والدراع', hint:'استقيم البوم والدراع فوق الجسم.',
+    revName:'اطبق الدراع', revHint:'اطبق الدراع تاني.',
+    grp:['boom','arm'], to:{arm:1}, anchor:[G.arm, [0,0,0.4]] },
+  { n:6, name:'الجنازير', hint:'لف الجنازير لفوق جنب الجسم.',
+    revName:'نزّل الجنازير', revHint:'نزّل الجنازير تاني.',
+    grp:['trkL','trkR'], to:{trackUp:1}, anchor:[G.trkL, [0,0,0.5]] },
+  { n:7, name:'نزّل الجنازير', hint:'نزّل الجنازير لتحت.',
+    revName:'ارفع الجنازير', revHint:'ارفع الجنازير لفوق.',
+    grp:['trkL','trkR'], to:{trackDown:1}, anchor:[G.trkL, [0,0,0.5]] },
+  { n:8, name:'وضع الشغل', hint:'ريّح البوم والجرافة، ولف الجسم على الشاسيه.',
+    revName:'ارفع الجسم', revHint:'ارفع الجسم والبوم تاني.',
+    grp:['body','boom','arm','dbucket'], to:{work:1}, anchor:[G.body, [0,0.3,0]] },
+  { n:9, name:'ضم الجنازير', hint:'ضم الجنازير تحت الجسم.',
+    revName:'فرّق الجنازير', revHint:'فرّق الجنازير تاني.',
+    grp:['trkL','trkR'], to:{trackClose:1}, anchor:[G.trkR, [0,0,0.5]] },
+  { n:10, name:'الحفار جاهز', hint:'ثبّت الجنازير… الحفار جاهز! 🚜',
+    revName:'الروبوت رجع', revHint:'الروبوت واقف تاني! 🤖',
+    grp:['trkL','trkR'], to:{trackLock:1}, anchor:[G.trkR, [0,0,0.5]] }
+]; }
+
+/* ============================================================
+   ROBOT 5 — road roller (12 steps)
+   ============================================================ */
+var ROL_ZERO = {chest:0, armDown:0, lift:0, drumOut:0, bodyRot:0, legFold:0,
+                legClose:0, cabUp:0, frame:0, rear:0};
+function applyRoller(p){
+  var la = p.legFold * 1.35;
+  G.legL.rotation.x = la; G.legR.rotation.x = la;
+  var hx = lerp(0.24, 0.06, p.legClose);
+  G.legL.position.x = -hx; G.legR.position.x = hx;
+  G.legL.position.y = G.legR.position.y = -0.10;
+  G.legL.position.z = G.legR.position.z = -0.06 * p.legFold;
+
+  /* drums: beside the legs -> front and rear wheels */
+  G.drumL.position.set(lerp(-0.26, 0, p.drumOut), lerp(0.62, 0.31, p.drumOut), lerp(0.02, 0.70, p.drumOut));
+  G.drumR.position.set(lerp(0.26, 0, p.drumOut), lerp(0.62, 0.31, p.drumOut), lerp(0.02, -0.70, p.drumOut));
+
+  [-1,1].forEach(function(s){
+    var sh = (s<0) ? G.armL : G.armR;
+    sh.rotation.x = 1.45 * p.armDown;
+    sh.rotation.z = 0.18 * s * (1 - p.armDown);
+    sh.position.y = 0.22 - 0.34 * p.armDown;
+    sh.position.z = -0.02 - 0.10 * p.armDown;
+    sh.position.x = (0.52 - 0.16 * p.armDown) * s;
+    var fo = (s<0) ? G.foreL : G.foreR;
+    fo.rotation.x = 0.30 * p.armDown;
+  });
+  G.chestPlate.rotation.x = -0.95 * p.chest;
+  G.chestPlate.position.y = 0.05 - 0.14 * p.chest;
+  G.head.position.set(0, 0.48 - 0.34 * p.frame, 0.0 - 0.06 * p.frame);
+  var ty = lerp(1.58, 1.10, p.bodyRot) - 0.10 * p.frame;
+  var tz = lerp(0, 0.06, p.bodyRot);
+  G.torso.position.set(0, ty, tz);
+  G.torso.rotation.x = 0.16 * p.bodyRot;
+  G.torso.scale.set(1, 1 - 0.18 * p.frame, 1);
+  G.pelvis.position.set(0, lerp(1.06, 0.78, p.bodyRot), lerp(0, 0.02, p.bodyRot));
+  G.cab.rotation.x = lerp(1.55, 0, p.cabUp);
+  G.cab.position.set(0, lerp(1.16, 1.28, p.cabUp), lerp(-0.34, -0.60, p.cabUp));
+  G.rear.position.set(0, lerp(1.10, 0.72, p.rear), lerp(-0.30, -0.44, p.rear));
+  G.rear.rotation.x = lerp(0.9, 0, p.rear);
+}
+function rollerSteps(){ return [
+  { n:1, name:'صدر الروبوت', hint:'افتح لوح الصدر والكتفين.',
+    revName:'اطبق الصدر', revHint:'اطبق لوح الصدر تاني.',
+    grp:['chest'], to:{chest:1}, anchor:[G.chestPlate, [0,0,0.05]] },
+  { n:2, name:'الدراعات', hint:'نزّل الدراعات وارفع الجسم.',
+    revName:'ارفع الدراعات', revHint:'ارفع الدراعات تاني.',
+    grp:['armL','armR'], to:{armDown:1, lift:1}, anchor:[G.armR, [0,-0.9,0]] },
+  { n:3, name:'الأسطوانات', hint:'لف الأسطوانات على بره وقصّر الرجلين.',
+    revName:'رجّع الأسطوانات', revHint:'رجّع الأسطوانات جوه الرجلين.',
+    grp:['drumL','drumR','legL','legR'], to:{drumOut:1}, anchor:[G.drumR, [0,0,0]] },
+  { n:4, name:'لف الجسم', hint:'لف الجسم لقدام فوق الأسطوانات.',
+    revName:'ارفع الجسم', revHint:'ارفع الجسم تاني.',
+    grp:['legL','legR'], to:{bodyRot:1}, anchor:[G.legL, [0,-0.9,0.3]] },
+  { n:5, name:'الرجلين (١)', hint:'لف الرجلين لفوق ناحية الجسم.',
+    revName:'نزّل الرجلين', revHint:'نزّل الرجلين تاني.',
+    grp:['legL','legR'], to:{legFold:0.55}, anchor:[G.legR, [0,-0.9,0.3]] },
+  { n:6, name:'الرجلين (٢)', hint:'كمّل لف الرجلين لحد ما يبقوا مسطحين.',
+    revName:'فرد الرجلين', revHint:'فرد الرجلين تاني.',
+    grp:['legL','legR'], to:{legFold:1, legClose:1}, anchor:[G.legR, [0,-0.9,0.3]] },
+  { n:7, name:'كابينة القيادة', hint:'طلّع كابينة الزجاج من الجسم.',
+    revName:'نزّل الكابينة', revHint:'نزّل الكابينة جوه الجسم.',
+    grp:['cab'], to:{cabUp:1}, anchor:[G.cab, [0,0.4,0.2]] },
+  { n:8, name:'الجسم (١)', hint:'اطبق نص الجسم فوق الأسطوانات.',
+    revName:'افرد نص الجسم', revHint:'افرد الجسم تاني.',
+    grp:['torso'], to:{frame:0.5}, anchor:[G.torso, [0.4,0.2,0]] },
+  { n:9, name:'الجسم (٢)', hint:'كمّل تطبيق الجسم.',
+    revName:'افرد الجسم', revHint:'افرد الجسم تاني.',
+    grp:['torso'], to:{frame:0.8}, anchor:[G.torso, [0.4,0.2,0]] },
+  { n:10, name:'قفل الإطار', hint:'اقفل الإطار على الأسطوانات.',
+    revName:'افتح الإطار', revHint:'افتح الإطار تاني.',
+    grp:['torso','pelvis'], to:{frame:1}, anchor:[G.torso, [0.4,0.2,0]] },
+  { n:11, name:'ضهر العربية', hint:'رجّع ضهر العربية في مكانه.',
+    revName:'اطبق الضهر', revHint:'اطبق الضهر تاني.',
+    grp:['rear'], to:{rear:1}, anchor:[G.rear, [0,0,0.2]] },
+  { n:12, name:'المدحلة جاهزة', hint:'خلصت الـ12 خطوة! 🚜',
+    revName:'الروبوت رجع', revHint:'الروبوت واقف تاني! 🤖',
+    grp:[], to:{}, anchor:[G.cab, [0,0.3,0]] }
+]; }
+
+/* ---------------- registry ---------------- */
+var DUMP_ZERO = {legFold:0, legTuck:0, legClose:0, foot:0, armUp:0, armOut:0, fore:0,
+                 armDown:0, panelOpen:0, panelIn:0, chest:0, back:0, bed:0,
+                 cabOut:0, cabRot:0, head:0};
+ROBOTS = [
+  { id:'dump',   name:'عربية النقل القلاب', sub:'12 خطوة · قلاب',    icon:'🚛', tint:'#7cb50a',
+    n:12, build:buildDump,   zero:DUMP_ZERO, apply:applyDump,   steps:dumpSteps },
+  { id:'mixer',  name:'عربية الخلاطة',     sub:'13 خطوة · خلاطة',  icon:'🚚', tint:'#b9c2cc',
+    n:13, build:buildMixer,  zero:MIX_ZERO,  apply:applyMixer,  steps:mixerSteps },
+  { id:'loader', name:'اللودر',            sub:'12 خطوة · جرافة',  icon:'🚜', tint:'#8fd11a',
+    n:12, build:buildLoader, zero:LOAD_ZERO, apply:applyLoader, steps:loaderSteps },
+  { id:'digger', name:'الحفار',            sub:'10 خطوة · جنازير', icon:'🏗️', tint:'#3a3f4a',
+    n:10, build:buildDigger, zero:DIG_ZERO,  apply:applyDigger, steps:diggerSteps },
+  { id:'roller', name:'المدحلة',           sub:'12 خطوة · أسطوانات', icon:'🛞', tint:'#d9dde3',
+    n:12, build:buildRoller, zero:ROL_ZERO,  apply:applyRoller, steps:rollerSteps }
+];
+
 /* ---------------- boot ---------------- */
 function init(){
   THREE = window.THREE;
@@ -804,9 +1569,13 @@ function init(){
   var fill = new THREE.DirectionalLight(0xcfe0ff, 0.26); fill.position.set(-1.5, 1.2, 6); scene.add(fill);
 
   cam.target = new THREE.Vector3(0, 1.15, 0);
-  buildModel();
-  STEPS = buildSteps();
+  root = new THREE.Group(); model = new THREE.Group(); root.add(model); scene.add(root);
+  var shadowGeo = new THREE.CircleGeometry(1.55, 40);
+  G.blob = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.34, depthWrite:false}));
+  G.blob.rotation.x = -Math.PI/2; G.blob.position.y = 0.002; scene.add(G.blob);
+  loadRobot('dump');
   buildBar();
+  renderCards();
 
 
   canvas.addEventListener('pointerdown', onDown);
@@ -824,15 +1593,12 @@ function init(){
     fitCamera();
   });
 
-  el('btnStart').addEventListener('click', function(){
-    el('startOverlay').classList.add('hide');
-    state.playing = true;
-    audio();
-    startStep(0);
-  });
-  el('btnAgain2').addEventListener('click', resetAll);
+  el('btnHome').addEventListener('click', showHome);
+  el('btnRev').addEventListener('click', startReverse);
+  el('btnFwd').addEventListener('click', startForward);
+
   el('btnReset').addEventListener('click', function(){
-    if (state.done || state.step > 0) resetAll();
+    if (state.done || state.step > 0) startForward();
   });
   el('btnHint').addEventListener('click', function(){
     if (!state.playing || state.done) return;
@@ -855,13 +1621,20 @@ function init(){
 
   // debug hooks (used by automated checks)
   window.__dbg = {
+    robot: function(id){ loadRobot(id); },
+    cur: function(){ return cur.id; },
+    n: function(){ return N; },
     jump: function(i){
-      state.playing = true; el('startOverlay').classList.add('hide');
-      for (var k in P) P[k] = 0;
-      for (var s=0; s<i; s++){ for (var kk in STEPS[s].to) P[kk] = STEPS[s].to[kk]; }
-      applyPose(P); model.updateMatrixWorld(true);
+      state.playing = true; hideHome();
+      state.done = false;
       startStep(i);
     },
+    jumpRev: function(i){
+      state.playing = true; hideHome();
+      state.done = false;
+      startStepRev(i);
+    },
+    mode: function(){ return state.mode; },
     t: function(v){ setStepT(v); },
     step: function(){ return state.step; },
     done: function(){ return state.done; },
@@ -871,7 +1644,8 @@ function init(){
       applyPose(poseAt(st, state.t)); model.updateMatrixWorld(true);
       return {x:p.x, y:p.y, dx:drag.dir.x, dy:drag.dir.y, px:drag.pxFull, t:state.t};
     },
-    pose: P, state: state, cam: cam, applyPose: applyPose, drag: drag, G: G, root: root
+    pose: P, state: state, cam: cam, applyPose: applyPose, drag: drag, G: G, root: root,
+    hl: setHighlight, done_: function(){ state.done = true; setHighlight(false); }
   };
 
   applyPose(P);
