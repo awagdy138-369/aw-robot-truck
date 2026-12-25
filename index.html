@@ -791,7 +791,7 @@ function poseAfter(n){
 var state = { step:0, t:0, locked:false, done:false, playing:false, dirty:true, mode:'fwd' };
 var stepFrom = null, activeGroups = [], arrowOn = false;
 var drag = {mode:null, id:null, last:null, dir:{x:1,y:0}, pxFull:240, accum:0, startT:0, axisless:false};
-var cam = {theta:0.62, phi:1.16, r:6.4, rWant:6.4, target:null, tY:1.15};
+var cam = {theta:0.62, phi:1.16, r:6.4, rWant:6.4, target:null, tY:1.15, tX:0, tZ:0};
 var soundOn = true, actx = null;
 
 function el(id){ return document.getElementById(id); }
@@ -801,6 +801,8 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function updateCamera(){
   cam.r += (cam.rWant - cam.r) * 0.12;
   cam.target.y += (cam.tY - cam.target.y) * 0.10;
+  cam.target.x += ((cam.tX||0) - cam.target.x) * 0.10;
+  cam.target.z += ((cam.tZ||0) - cam.target.z) * 0.10;
   var sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
   camera.position.set(
     cam.target.x + cam.r * sp * Math.sin(cam.theta),
@@ -813,7 +815,7 @@ function fitCamera(){
   var box = new THREE.Box3().setFromObject(model);
   var size = new THREE.Vector3(); box.getSize(size);
   var ctr = new THREE.Vector3(); box.getCenter(ctr);
-  cam.tY = ctr.y + 0.05;
+  cam.tY = ctr.y + 0.05; cam.tX = ctr.x; cam.tZ = ctr.z;
   var aspect = window.innerWidth / Math.max(1, window.innerHeight);
   var fov = camera.fov * Math.PI / 180;
   var usable = Math.max(0.42, (window.innerHeight - 240) / Math.max(1, window.innerHeight));
@@ -1579,8 +1581,8 @@ function buildCombine(){
   spine.visible = false;
   outerModel.add(spine);
   var starts = {
-    mDump:   [0.0, 5.6, -4.4], mMixer: [4.6, 2.8, -2.4], mDigger: [5.0, 2.0, 1.6],
-    mLoader: [-4.9, 2.0, 1.6], mRoller: [0.0, 1.4, 4.4]
+    mDump:   [0.0, 5.0, -3.4], mMixer: [3.5, 2.6, -2.0], mDigger: [3.3, 2.0, 1.2],
+    mLoader: [-3.3, 2.0, 1.2], mRoller: [0.0, 1.4, 3.4]
   };
   for (var key in starts){
     var g2 = G[key];
